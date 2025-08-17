@@ -22,7 +22,8 @@ services:
     ports:
       - "27017:27017"
     volumes:
-      - mongo-data:/data/db
+      - mongo-data:/data/db  # how we store the data
+    command: ["mongod", "--bind_ip_all"]  # let other containers (docker) connect
 
 volumes:
   mongo-data:
