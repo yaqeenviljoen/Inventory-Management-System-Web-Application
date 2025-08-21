@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from crud import *
+from ..crud import *
 
 router = APIRouter()
 
