@@ -1,3 +1,4 @@
+# backend/app/database.py
 from motor.motor_asyncio import AsyncIOMotorClient
 
 MONGO_URL = "mongodb://mongo:27017"  

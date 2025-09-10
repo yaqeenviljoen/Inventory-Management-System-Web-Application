@@ -1,65 +1,248 @@
+# backend/app/routes/routes.py
 from fastapi import APIRouter
-from ..crud import *
+from typing import Optional
+
+# I know you're tempted to import * but DONT. It make circular import
+from ..models.models import BulkDeleteRequest, Employee, Branch, Items, Order, Supplier, Transfer, UpdateBranch, UpdateEmployee, UpdateItems, UpdateOrder, UpdateSupplier, UpdateTransfer
+from ..crud import createBranch, createBulkItem, createEmployee, createOrder, createSingleItem, createSupplier, createTransfer, deleteBranch, deleteBulkItems, deleteEmployee, deleteOrder, deleteSingleItem, deleteSupplier, deleteTransfer, findBranch, findEmployee, findSupplier, findOrder, findItem, findTransfer, updateBranch, updateItem, updateOrder, updateSupplier, updateTransfer
 
 router = APIRouter()
 
 # ------------[POST]-----------
-@router.post("/branch")
-async def addBranch(item: dict):
-    return await createBranch(item)
+@router.post("/add/branch")
+async def addBranch(branch: Branch):
+    data = branch.model_dump()
+    return await createBranch(data)
 
-@router.post("/employee")
-async def addEmployee(item: dict):
-    return await createEmployee(item)
+@router.post("/add/employee")
+async def addEmployee(employee: Employee):
+    data = employee.model_dump()
+    return await createEmployee(data)
 
-@router.post("/supplier")
-async def addSupplier(item: dict):
-    return await createSupplier(item)
+@router.post("/add/supplier")
+async def addSupplier(supplier: Supplier):
+    data = supplier.model_dump()
+    return await createSupplier(data)
 
-@router.post("/order")
-async def addOrder(item: dict):
-    return await createOrder(item)
+@router.post("/add/order")
+async def addOrder(order: Order):
+    data = order.model_dump()
+    return await createOrder(data)
 
-@router.post("/transfer")
-async def addTransfer(item: dict):
-    return await createTransfer(item)
+@router.post("/add/transfer")
+async def addTransfer(transfer: Transfer):
+    data = transfer.model_dump()
+    return await createTransfer(data)
 
-@router.post("/items/single")
-async def add_item(item: dict):
-    return await createSingleItem(item)
+@router.post("/add/items/single")
+async def addItemS(item: Items):
+    data = item.model_dump()
+    return await createSingleItem(data)
 
-@router.post("/items/bulk")
-async def add_item(item: list[dict]):
-    return await createBulkItem(item)
+@router.post("/add/items/bulk")
+async def addItemB(items: list[Items]):
+    data = [item.model_dump() for item in items]
+    return await createBulkItem(data)
 
+@router.post("/search/supplier")
+async def getSupplier(
+    supplierID: str = None,
+    supplierName: str = None,
+    supplierContact: str = None,
+    supplierPhone: str = None,
+    supplierCatalogue: str = None
+):
+    filters = {}
+    if supplierID:
+        filters["supplierID"] = supplierID
+    if supplierName:
+        filters["supplierName"] = supplierName
+    if supplierContact:
+        filters["supplierContact"] = supplierContact
+    if supplierPhone:
+        filters["supplierPhone"] = supplierPhone
+    if supplierCatalogue:
+        filters["supplierCatalogue.itemCode"] = supplierCatalogue
+    return await findSupplier(filters)
+
+# 09/09 | Search by orderDate not functional
+@router.post("/search/order")
+async def getOrder(
+    orderNum: str = None,
+    supplierID: str = None,                
+    status: str = None,
+    orderDate: str = None,
+    orderItems: str = None,
+):
+    filters = {}
+    if orderNum:
+        filters["orderNum"] = orderNum
+    if supplierID:
+        filters["supplierID"] = supplierID
+    if status:
+        filters["status"] = status
+    if orderDate:
+        filters["orderDate"] = orderDate
+    if orderItems:
+        filters["orderItems.itemCode"] = orderItems
+    return await findOrder(filters)
+
+# 09/09 | Search by transferDate not functional
+@router.post("/search/transfer")
+async def getTransfer(
+    transferNum: str = None,
+    transferDate: str = None, # problem
+    transferSrc: str = None,
+    transferDest: str = None,
+    transferAuth: str = None,
+    transferItems: str = None,
+):
+    filters = {}
+    if transferNum:
+        filters["transferNum"] = transferNum
+    if transferDate:
+        filters["transferDate"] = transferDate
+    if transferSrc:
+        filters["transferSrc"] = transferSrc
+    if transferDest:
+        filters["transferDest"] = transferDest
+    if transferAuth:
+        filters["transferAuth"] = transferAuth
+    if transferItems:
+        filters["transferItems.itemCode"] = transferItems
+    return await findTransfer(filters)
+
+@router.post("/delete/bulkitem")
+async def removeBulkItem(query: BulkDeleteRequest):
+    return await deleteBulkItems(query.itemCodes)
 
 # ------------[GET]-----------
 @router.get("/search/branch")
-async def get_items(item:dict):
-    documents = await findBranch(item)
-    return documents
+async def getBranch(
+    branchID: str = None,
+    branchName: str = None,
+    branchManager: str = None
+):
+    filters = {}
+    if branchID:
+        filters["branchID"] = branchID
+    if branchName:
+        filters["branchName"] = branchName
+    if branchManager:
+        filters["branchManager"] = branchManager
+    return await findBranch(filters)
 
 @router.get("/search/employee")
-async def get_items(item:dict):
-    documents = await findEmployee(item)
-    return documents
+async def getEmployee(
+    emplID: str = None,
+    emplName: str = None,
+    emplClass: str = None,
+    emplEmail: str = None,
+    emplPhone: str = None,
+    emplLocation: str = None
+):
+    filters = {}
+    if emplID:
+        filters["emplID"] = emplID
+    if emplName:
+        filters["emplName"] = emplName
+    if emplClass:
+        filters["emplClass"] = emplClass
+    if emplEmail:
+        filters["emplEmail"] = emplEmail
+    if emplPhone:
+        filters["emplPhone"] = emplPhone
+    if emplLocation:
+        filters["emplLocation"] = emplLocation
+    return await findEmployee(filters)
 
-@router.get("/search/supplier")
-async def get_items(item:dict):
-    documents = await findSupplier(item)
-    return documents
-
-@router.get("/search/order")
-async def get_items(item:dict):
-    documents = await findOrder(item)
-    return documents
-
-@router.get("/search/transfer")
-async def get_items(item:dict):
-    documents = await findTransfer(item)
-    return documents
-
+# probkems
 @router.get("/search/item")
-async def get_items(item:dict):
-    documents = await findItem(item)
-    return documents
+async def getItem(
+    itemCode: str = None,
+    itemDesc: str = None,
+    itemClass: str = None,
+    itemColour: str = None,
+    inTransit: Optional[bool] = None, # 
+    itemCost: Optional[float] = None, # 
+    itemSell: Optional[float] = None, # 
+    itemLocation: str = None,
+    itemOrder: str = None,
+    #dateIN: str = None, # 
+    #expiry: str = None, # 
+):
+    filters = {}
+    if itemCode:
+        filters["itemCode"] = itemCode
+    if itemDesc:
+        filters["itemDesc"] = itemDesc
+    if itemClass:
+        filters["itemClass"] = itemClass
+    if itemColour:
+        filters["itemColour"] = itemColour
+    if inTransit is not None:
+        filters["inTransit"] = inTransit
+    if itemCost is not None:
+        filters["itemCost"] = itemCost
+    if itemSell is not None:
+        filters["itemSell"] = itemSell
+    if itemLocation:
+        filters["itemLocation"] = itemLocation
+    if itemOrder:
+        filters["itemOrder"] = itemOrder
+    #if dateIN:
+        #filters["dateIN"] = dateIN
+    #if expiry:
+        #filters["expiry"] = expiry
+    return await findItem(filters)
+
+
+# ------------[DELETE]-----------
+@router.delete("/delete/branch/{branchID}")
+async def removeBranch(branchID:str):
+    return await deleteBranch(branchID)
+
+@router.delete("/delete/employee/{employeeID}")
+async def removeEmployee(employeeID:str):
+    return await deleteEmployee(employeeID)
+
+@router.delete("/delete/supplier/{supplierID}")
+async def removeSupplier(supplierID:str):
+    return await deleteSupplier(supplierID)
+
+@router.delete("/delete/order/{orderNum}")
+async def removeOrder(orderNum:str):
+    return await deleteOrder(orderNum)
+
+@router.delete("/delete/transfer/{transferNum}")
+async def removeTransfer(transferNum:str):
+    return await deleteTransfer(transferNum)
+
+@router.delete("/delete/item/{itemCode}")
+async def removeItem(itemCode:str):
+    return await deleteSingleItem(itemCode)
+
+# ------------[PATCH]-----------
+@router.patch("/edit/branch/{id}")
+async def editBranch(branchID: str, changes: UpdateBranch):
+    return await updateBranch(branchID, changes.model_dump())
+
+@router.patch("/edit/employee/{id}")
+async def editEmployee(employeeID: str, changes: UpdateEmployee):
+    return await updateSupplier(employeeID, changes.model_dump())
+
+@router.patch("/edit/supplier/{id}")
+async def editSupplier(supplierID: str, changes: UpdateSupplier):
+    return await updateSupplier(supplierID, changes.model_dump())
+
+@router.patch("/edit/order/{id}")
+async def editOrder(orderNum: str, changes: UpdateOrder):
+    return await updateOrder(orderNum, changes.model_dump())
+
+@router.patch("/edit/transfer/{id}")
+async def editTransfer(transferNum: str, changes: UpdateTransfer):
+    return await updateTransfer(transferNum, changes.model_dump())
+
+@router.patch("/edit/item/{id}")
+async def editItem(itemCode: str, changes: UpdateItems):
+    return await updateItem(itemCode, changes.model_dump())

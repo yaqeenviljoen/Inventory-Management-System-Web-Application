@@ -1,3 +1,5 @@
+#backend/app/crud.py
+from typing import List
 from .database import db
 
 #-----------------[ create]-----------------------
@@ -25,66 +27,145 @@ async def createSingleItem(itemData: dict):
     result = await db["items"].insert_one(itemData)
     return {"id": str(result.inserted_id)}
 
-async def createBulkItem(manyItemData: dict):
+async def createBulkItem(manyItemData: list[dict]):
     result = await db["items"].insert_many(manyItemData)
-    return [str(_id) for _id in result.inserted_ids]
+    return {"ids": [str(_id) for _id in result.inserted_ids]}
 
 #-----------------[Delete]-----------------------
-async def deleteBranch(branchData: dict):
-    result = await db["branch"].delete_one(branchData)
+async def deleteBranch(branchID: str):
+    result = await db["branch"].delete_one({"branchID":branchID})
     return {"deleted": result.deleted_count}
 
-async def deleteEmployee(employeeData: dict):
-    result = await db["employee"].delete_one(employeeData)
+async def deleteEmployee(employeeID: str):
+    result = await db["employee"].delete_one({"employeeID":employeeID})
     return {"deleted": result.deleted_count}
 
-async def deleteSupplier(supplierData: dict):
-    result = await db["supplier"].delete_one(supplierData)
+async def deleteSupplier(supplierID: str):
+    result = await db["supplier"].delete_one({"supplierID":supplierID})
     return {"deleted": result.deleted_count}
 
-async def deleteOrder(orderData: dict):
-    result = await db["order"].delete_one(orderData)
+async def deleteOrder(orderNum: str):
+    result = await db["order"].delete_one({"orderNum":orderNum})
     return {"deleted": result.deleted_count}
 
-async def deleteTransfer(transferData: dict):
-    result = await db["transfer"].delete_one(transferData)
+async def deleteTransfer(transferNum: str):
+    result = await db["transfer"].delete_one({"transferNum":transferNum})
     return {"deleted": result.deleted_count}
 
-async def deleteSingleItem(itemData: dict):
-    result = await db["items"].delete_one(itemData)
+async def deleteSingleItem(itemCode: str):
+    result = await db["items"].delete_one({"itemCode":itemCode})
     return {"deleted": result.deleted_count}
 
-async def deleteBulkItem(itemData: dict):
-    result = await db["items"].delete_many(itemData)
+async def deleteBulkItems(itemCodes: List[str]):
+    result = await db["items"].delete_many({"itemCode": {"$in":itemCodes}})
     return {"deleted": result.deleted_count}
 
 #-----------------[Find]-----------------------
 async def findBranch(query: dict):
     cursor = db["branch"].find(query)
-    docs = await cursor.to_list(length=1000)
-    return docs
+    results = []
+    async for doc in cursor:
+        doc["_id"] = str(doc["_id"])
+        results.append(doc)
+    return results
 
 async def findEmployee(query: dict):
     cursor = db["employee"].find(query)
-    docs = await cursor.to_list(length=1000)
-    return docs
+    results = []
+    async for doc in cursor:
+        doc["_id"] = str(doc["_id"])
+        results.append(doc)
+    return results
 
 async def findSupplier(query: dict):
     cursor = db["supplier"].find(query)
-    docs = await cursor.to_list(length=1000)
-    return docs
+    results = []
+    async for doc in cursor:
+        doc["_id"] = str(doc["_id"])
+        results.append(doc)
+    return results
 
 async def findOrder(query: dict):
     cursor = db["order"].find(query)
-    docs = await cursor.to_list(length=1000)
-    return docs
+    results = []
+    async for doc in cursor:
+        doc["_id"] = str(doc["_id"])
+        results.append(doc)
+    return results
 
 async def findTransfer(query: dict):
     cursor = db["transfer"].find(query)
-    docs = await cursor.to_list(length=1000)
-    return docs
+    results = []
+    async for doc in cursor:
+        doc["_id"] = str(doc["_id"])
+        results.append(doc)
+    return results
 
 async def findItem(query: dict):
     cursor = db["items"].find(query)
-    docs = await cursor.to_list(length=1000)
-    return docs
+    results = []
+    async for doc in cursor:
+        doc["_id"] = str(doc["_id"])
+        results.append(doc)
+    return results
+
+#-----------------[update]-----------------------
+async def updateBranch(branchID: str, query: dict):
+    updates = {k:v for k, v in query.items() if v is not None}
+    if not updates:
+        return{"message" : "No fields to update."}
+    result = await db["branch"].update_one(
+        {"branchID": branchID},
+        {"$set": query}
+    )
+    return {"matched": result.matched_count, "modified": result.modified_count}
+
+async def updateEmployee(employeeID: str, query: dict):
+    updates = {k:v for k, v in query.items() if v is not None}
+    if not updates:
+        return{"message" : "No fields to update."}
+    result = await db["employee"].update_one(
+        {"employeeID": employeeID},
+        {"$set": query}
+    )
+    return {"matched": result.matched_count, "modified": result.modified_count}
+
+async def updateSupplier(supplierID: str, query: dict):
+    updates = {k:v for k, v in query.items() if v is not None}
+    if not updates:
+        return{"message" : "No fields to update."}
+    result = await db["supplier"].update_one(
+        {"supplierID": supplierID},
+        {"$set": query}
+    )
+    return {"matched": result.matched_count, "modified": result.modified_count}
+
+async def updateOrder(orderNum: str, query: dict):
+    updates = {k:v for k, v in query.items() if v is not None}
+    if not updates:
+        return{"message" : "No fields to update."}
+    result = await db["order"].update_one(
+        {"orderNum": orderNum},
+        {"$set": query}
+    )
+    return {"matched": result.matched_count, "modified": result.modified_count}
+
+async def updateTransfer(transferNum: str, query: dict):
+    updates = {k:v for k, v in query.items() if v is not None}
+    if not updates:
+        return{"message" : "No fields to update."}
+    result = await db["transfer"].update_one(
+        {"transferNum": transferNum},
+        {"$set": query}
+    )
+    return {"matched": result.matched_count, "modified": result.modified_count}
+
+async def updateItem(itemCode: str, query: dict):
+    updates = {k:v for k, v in query.items() if v is not None}
+    if not updates:
+        return{"message" : "No fields to update."}
+    result = await db["items"].update_one(
+        {"itemCode": itemCode},
+        {"$set": query}
+    )
+    return {"matched": result.matched_count, "modified": result.modified_count}

@@ -5,7 +5,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app
+      - ./backend:/app # any code changed in backend during runtime is instantly updated
     depends_on:
       - mongo
 
@@ -19,7 +19,7 @@ services:
       - backend
 
   mongo:
-    image: mongo:6
+    image: mongo:6  # Pulling MongoDB from Docker, no need for own DockerFile in db
     ports:
       - "27017:27017"
     volumes:
