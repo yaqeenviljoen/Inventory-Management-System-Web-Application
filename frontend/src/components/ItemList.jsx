@@ -1,34 +1,20 @@
 import React from "react";
 
-export default function ItemList({ items, onDelete }) {
+export default function ItemList({ items }) {
   return (
-    <table className="w-full border">
-      <thead>
-        <tr>
-          <th>Code</th>
-          <th>Description</th>
-          <th>Cost</th>
-          <th>Sell</th>
-          <th>Qty</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((item) => (
-          <tr key={item.itemCode}>
-            <td>{item.itemCode}</td>
-            <td>{item.itemDesc}</td>
-            <td>{item.itemCost}</td>
-            <td>{item.itemSell}</td>
-            <td>{item.itemQty}</td>
-            <td>
-              <button onClick={() => onDelete(item.itemCode)} className="bg-red-500 text-white p-1 rounded">
-                Delete
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="bg-white p-4 rounded shadow">
+      {items.length === 0 ? (
+        <p>No items yet</p>
+      ) : (
+        <ul className="divide-y">
+          {items.map((item, index) => (
+            <li key={index} className="py-2 flex justify-between">
+              <span>{item.name}</span>
+              <span>${item.price}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
