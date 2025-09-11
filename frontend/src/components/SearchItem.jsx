@@ -1,30 +1,20 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState } from "react";
 
-function SearchItem({ setSearchResults }) {
-  const [query, setQuery] = useState('');
-
-  const handleSearch = async () => {
-    try {
-      const response = await axios.get(`http://localhost:5000/items?name=${query}`);
-      setSearchResults(response.data);
-    } catch (err) {
-      console.error(err);
-      alert('Error fetching items');
-    }
-  };
+export default function SearchItem({ onSearch }) {
+  const [query, setQuery] = useState("");
 
   return (
-    <div>
+    <div className="mb-4">
       <input
         type="text"
-        placeholder="Search item by name"
         value={query}
-        onChange={e => setQuery(e.target.value)}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search by item name"
+        className="border p-2 rounded w-full"
       />
-      <button onClick={handleSearch}>Search</button>
+      <button onClick={() => onSearch(query)} className="bg-blue-500 text-white p-2 rounded mt-2">
+        Search
+      </button>
     </div>
   );
 }
-
-export default SearchItem;
