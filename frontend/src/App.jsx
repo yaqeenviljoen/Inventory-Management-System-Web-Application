@@ -1,18 +1,30 @@
+import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Login from "./pages/Login";
+import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
+import Orders from "./pages/Orders";
+import StockTake from "./pages/StockTake";
+import ViewStock from "./pages/ViewStock";
 
-function App() {
+export default function App() {
   return (
     <Router>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/products" element={<Products />} />
-      </Routes>
+      <div className="flex min-h-screen bg-gray-100">
+        {/* Sidebar */}
+        <Sidebar />
+
+        {/* Main content */}
+        <main className="flex-1 p-6">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/stock-take" element={<StockTake />} />
+            <Route path="/view-stock" element={<ViewStock />} />
+          </Routes>
+        </main>
+      </div>
     </Router>
   );
 }
-
-export default App;

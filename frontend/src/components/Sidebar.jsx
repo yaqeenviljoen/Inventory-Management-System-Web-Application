@@ -2,14 +2,28 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 export default function Sidebar() {
+  const menu = [
+    { name: "Dashboard", path: "/" },
+    { name: "Products", path: "/products" },
+    { name: "Orders", path: "/orders" },
+    { name: "Stock Take", path: "/stock-take" },
+    { name: "View Stock", path: "/view-stock" },
+  ];
+
   return (
-    <div className="w-64 h-screen bg-white shadow-md flex flex-col p-4">
-      <h2 className="text-2xl font-bold mb-8 text-center">BabyBargains</h2>
+    <aside className="w-64 bg-white shadow-md p-6 flex flex-col">
+      <h1 className="text-2xl font-bold mb-8 text-blue-600">BabyBargains IMS</h1>
       <nav className="flex flex-col gap-4">
-        <Link className="p-2 rounded hover:bg-blue-100" to="/dashboard">Dashboard</Link>
-        <Link className="p-2 rounded hover:bg-blue-100" to="/products">Products</Link>
-        <Link className="p-2 rounded hover:bg-blue-100" to="/orders">Orders</Link>
+        {menu.map((item) => (
+          <Link
+            key={item.path}
+            to={item.path}
+            className="text-gray-700 hover:text-blue-600 font-semibold py-2 px-3 rounded hover:bg-gray-100 transition"
+          >
+            {item.name}
+          </Link>
+        ))}
       </nav>
-    </div>
+    </aside>
   );
 }
