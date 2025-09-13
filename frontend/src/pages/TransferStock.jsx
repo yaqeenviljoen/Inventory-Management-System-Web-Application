@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Card from "../components/Card";
 import Button from "../components/Button";
-import "./TransferStock.css"; // custom styles
+import "../styles/TransferStock.css"; // custom styles
 
 export default function TransferStock() {
   const [transfer, setTransfer] = useState({

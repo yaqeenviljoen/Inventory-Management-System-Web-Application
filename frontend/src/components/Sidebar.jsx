@@ -8,7 +8,9 @@ export default function Sidebar() {
     { name: "Orders", path: "/orders" },
     { name: "Stock Take", path: "/stock-take" },
     { name: "View Stock", path: "/view-stock" },
-  ];
+    { name: "Transfer Stock", path: "/transfer-stock" },
+    { name: "Report", path: "/report-damaged" },
+];
 
   return (
     <aside className="w-64 bg-white shadow-md p-6 flex flex-col">
