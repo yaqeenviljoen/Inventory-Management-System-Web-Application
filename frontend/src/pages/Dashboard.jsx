@@ -5,28 +5,28 @@ import { LockClosedIcon, UserIcon } from "@heroicons/react/24/solid";
 
 export default function Dashboard() {
   return (
-    <div className="dashboard p-6">
-      {/* Header with icons */}
-      <div className="dashboard-header flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <div className="flex space-x-4">
-          <LockClosedIcon className="h-6 w-6 text-blue-500 cursor-pointer" />
-          <UserIcon className="h-6 w-6 text-green-500 cursor-pointer" />
+    <div className="dashboard">
+      {/* Header */}
+      <div className="dashboard-header">
+        <h1>Dashboard</h1>
+        <div className="header-icons">
+          <LockClosedIcon className="icon lock" />
+          <UserIcon className="icon user" />
         </div>
       </div>
 
       {/* Cards */}
-      <div className="card-container grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="card-container">
         <Card title="Total Products">
-          <p className="text-2xl font-bold text-blue-600">120</p>
+          <p className="card-number blue">120</p>
         </Card>
 
         <Card title="Orders Today">
-          <p className="text-2xl font-bold text-green-600">35</p>
+          <p className="card-number green">35</p>
         </Card>
 
         <Card title="Stock Alerts">
-          <p className="text-2xl font-bold text-red-600">5</p>
+          <p className="card-number red">5</p>
         </Card>
       </div>
     </div>

@@ -1,25 +1,25 @@
-/* Dashboard.css */
-.products {
+/* Container */
+.products-page {
   padding: 2rem;
-  background-image: url('../assets/Logo.svg'); /* replace with your image */
-  background-size: cover;
-  background-position: center;
   min-height: 100vh;
+  background-color: #f5f5f5;
 }
 
-.products h1 {
-  color: #000000; /* dark gray */
-  font-weight: 300;
-
+/* Heading */
+.products-page h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1.5rem;
+  color: #333;
 }
 
+/* Card container */
 .card-container {
   display:block;
-  grid-template-columns: repeat(1, 1fr);
-  gap: 1.5rem;
-
+  grid-template-columns: 1fr;
+  gap: 4rem;
 }
-
+/*to make it look resize on different screens*/
 @media (min-width: 768px) {
   .card-container {
     grid-template-columns: repeat(2, 1fr);
@@ -32,21 +32,64 @@
   }
 }
 
-/* Card hover effect */
-.card {
-  background-color: #ffffff;
-  border-radius: 1rem;
-  padding: 1.5rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* .card:hover {
-  transform: scale(1.05);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-}
-
- Text styles inside cards
-.card p {
+/* Form row */
+.form-row {
+  display: block;
+  gap: 1rem;
+  flex-wrap: wrap;
   margin-top: 0.5rem;
-} */
+}
+
+.input-field {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ccc;
+  flex: 1;
+}
+
+.quantity-field {
+  width: 100px;
+}
+
+.file-input {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.error-text {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+.helper-text {
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+/* Table styles */
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+.product-table th,
+.product-table td {
+  padding: 0.75rem;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+.product-table th {
+  background-color: #eee;
+}
+
+.product-table tr:hover {
+  background-color: #f0f0f0;
+}

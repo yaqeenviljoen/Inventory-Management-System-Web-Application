@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Card from "../components/Card";
+import "../styles/ViewStock.css";
 
 export default function ViewStock() {
   const [stock] = useState([
@@ -9,12 +10,12 @@ export default function ViewStock() {
   ]);
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-6">View Stock</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="ViewStock">
+      <h1>View Stock</h1>
+      <div className="card-container">
         {stock.map((item) => (
           <Card key={item.id} title={item.name}>
-            <p className="text-lg font-semibold">Quantity: {item.quantity}</p>
+            <p>Quantity: {item.quantity}</p>
           </Card>
         ))}
       </div>

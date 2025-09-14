@@ -1,23 +1,21 @@
-/* Dashboard.css */
-.products {
+.ViewStock {
   padding: 2rem;
-  background-image: url('../assets/Logo.svg'); /* replace with your image */
+  background-image: url('../assets/Logo.svg');
   background-size: cover;
   background-position: center;
   min-height: 100vh;
 }
 
-.products h1 {
-  color: #000000; /* dark gray */
+.ViewStock h1 {
+  color: #000000;
   font-weight: 300;
-
+    font: large;
 }
 
 .card-container {
   display:block;
   grid-template-columns: repeat(1, 1fr);
   gap: 1.5rem;
-
 }
 
 @media (min-width: 768px) {
@@ -32,7 +30,6 @@
   }
 }
 
-/* Card hover effect */
 .card {
   background-color: #ffffff;
   border-radius: 1rem;
@@ -41,12 +38,11 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* .card:hover {
+.card:hover {
   transform: scale(1.05);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
 
- Text styles inside cards
 .card p {
   margin-top: 0.5rem;
-} */
+}
