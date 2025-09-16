@@ -1,7 +1,7 @@
 // babybargains-ims/db/seed.js
 // This is the initial seed of babyBargainsDB
 
-//use babyBargainsDB;
+use("babybargains");
 
 // ========== Employees ==========
 db.employee.insertMany([
