@@ -54,14 +54,14 @@ class Items(BaseModel):
     itemSell: float 
     itemLocation: str 
     itemOrder: str 
-    dateIN: datetime
-    expiry: datetime
+    dateIN: str
+    expiry: str
 
 class Order(BaseModel):
     orderNum: str
     supplierID: str                
     status: OrderStatus
-    orderDate: datetime
+    orderDate: str
     orderItems: list[Items]
 
 class Supplier(BaseModel):
@@ -73,7 +73,7 @@ class Supplier(BaseModel):
 
 class Transfer(BaseModel):
     transferNum: str
-    transferDate: datetime
+    transferDate: str
     transferSrc: str 
     transferDest: str 
     transferAuth: str 
@@ -104,14 +104,14 @@ class UpdateItems(BaseModel):
     itemSell: Optional[float] = None
     itemLocation: Optional[str] = None 
     itemOrder: Optional[str] = None 
-    #dateIN: datetime
-    #expiry: datetime
+    dateIN: str
+    expiry: str
 
 class UpdateOrder(BaseModel):
     orderNum: Optional[str] = None
     supplierID: Optional[str] = None                
     status: Optional[OrderStatus] = None
-    #orderDate: datetime
+    orderDate: str
     orderItems: Optional[List[Items]] = None
 
 class UpdateSupplier(BaseModel):
@@ -123,7 +123,7 @@ class UpdateSupplier(BaseModel):
 
 class UpdateTransfer(BaseModel):
     transferNum: Optional[str] = None
-    #transferDate: datetime
+    transferDate: str
     transferSrc: Optional[str] = None 
     transferDest: Optional[str] = None 
     transferAuth: Optional[str] = None 

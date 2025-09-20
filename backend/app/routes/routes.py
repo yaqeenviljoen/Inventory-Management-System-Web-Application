@@ -91,7 +91,7 @@ async def getOrder(
 @router.post("/search/transfer")
 async def getTransfer(
     transferNum: str = None,
-    transferDate: str = None, # problem
+    transferDate: str = None, 
     transferSrc: str = None,
     transferDest: str = None,
     transferAuth: str = None,
@@ -168,8 +168,8 @@ async def getItem(
     itemSell: Optional[float] = None, # 
     itemLocation: str = None,
     itemOrder: str = None,
-    #dateIN: str = None, # 
-    #expiry: str = None, # 
+    dateIN: str = None,
+    expiry: str = None, 
 ):
     filters = {}
     if itemCode:
@@ -190,10 +190,10 @@ async def getItem(
         filters["itemLocation"] = itemLocation
     if itemOrder:
         filters["itemOrder"] = itemOrder
-    #if dateIN:
-        #filters["dateIN"] = dateIN
-    #if expiry:
-        #filters["expiry"] = expiry
+    if dateIN:
+        filters["dateIN"] = dateIN
+    if expiry:
+        filters["expiry"] = expiry
     return await findItem(filters)
 
 

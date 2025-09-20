@@ -5,14 +5,14 @@ use("babybargains");
 
 // ========== Employees ==========
 db.employee.insertMany([
-    { "emplID": "JHNALC002", "name": "Alice", "surname": "Johnson", "emplClass": "Manager", "emplLocation": "RND456" },
-    { "emplID": "STHBRN001", "name": "Brian", "surname": "Smith", "emplClass": "Clerk", "emplLocation": "ATH855" }
+    { "emplID": "JHNALC002", "name": "Alice Johnson", "emplClass": "manager", "emplEmail": "alice@babybargains.com", "emplPhone": "082 893 7862", "emplLocation": "RND456" },
+    { "emplID": "STHBRN001", "name": "Brian Smith", "emplClass": "clerk", "emplEmail": "alice@babybargains.com", "emplPhone": "021 498 7352", "emplLocation": "ATH855" }
 ]);
 
 // ========== Branches ==========
 db.branch.insertMany([
-    { "branchID": "B-001", "branchName": "Randburg Store", "branchManager": "JHNALC002" },
-    { "branchID": "B-002", "branchName": "Athlone Store", "branchManager": "STHBRN001" }
+    { "branchID": "RND456", "branchName": "Randburg Store", "branchManager": "JHNALC002" },
+    { "branchID": "ATH855", "branchName": "Athlone Store", "branchManager": "STHBRN001" }
 ]);
 
 // ========== Orders ==========
@@ -46,7 +46,7 @@ db.supplier.insertMany([
 db.transfer.insertMany([
     { 
         "transferNum": "T-000001", 
-        "transferDate": { "$date": "2025-08-17T17:30:00Z" }, 
+        "transferDate": "2025-08-17", 
         "transferSrc": "ATH855", 
         "transferDest": "RND456", 
         "transferAuth": "JHNALC002", 
@@ -69,8 +69,8 @@ db.items.insertMany([
     "itemClass": "food",
     "itemType": "bulk",
     "itemQty": 20,
-    "dateIN": { "$date": "2025-08-01T09:00:00Z" },
-    "expiry": { "$date": "2026-01-01T00:00:00Z" }
+    "dateIN": "2025/08/01",
+    "expiry": "2026/01/01"
   },
   {
     "itemCode": "I-000002",
@@ -82,8 +82,8 @@ db.items.insertMany([
     "itemClass": "food",
     "itemType": "unit",
     "itemQty": 35,
-    "dateIN": { "$date": "2025-08-02T09:30:00Z" },
-    "expiry": { "$date": "2026-02-15T00:00:00Z" }
+    "dateIN": "2025/08/02",
+    "expiry": "2026/02/15"
   },
   {
     "itemCode": "I-000003",
@@ -95,7 +95,7 @@ db.items.insertMany([
     "itemClass": "care",
     "itemType": "unit",
     "itemQty": 50,
-    "dateIN": { "$date": "2025-08-03T10:00:00Z" },
+    "dateIN": "2025/08/03",
     "stagnant": ""
   },
   {
@@ -108,8 +108,8 @@ db.items.insertMany([
     "itemClass": "med",
     "itemType": "unit",
     "itemQty": 15,
-    "dateIN": { "$date": "2025-08-03T11:15:00Z" },
-    "expiry": { "$date": "2026-05-01T00:00:00Z" }
+    "dateIN": "2025/08/03",
+    "expiry": "2026/05/01"
   },
   {
     "itemCode": "I-000005",
@@ -121,7 +121,7 @@ db.items.insertMany([
     "itemClass": "clothing",
     "itemType": "unit",
     "itemQty": 10,
-    "dateIN": { "$date": "2025-08-04T08:45:00Z" },
+    "dateIN": "2025/08/04",
     "stagnant": ""
   },
   {
@@ -134,7 +134,7 @@ db.items.insertMany([
     "itemClass": "toys",
     "itemType": "unit",
     "itemQty": 25,
-    "dateIN": { "$date": "2025-08-04T09:10:00Z" },
+    "dateIN": "2025/08/04",
     "stagnant": ""
   },
   {
@@ -147,7 +147,7 @@ db.items.insertMany([
     "itemClass": "travel",
     "itemType": "bulk",
     "itemQty": 5,
-    "dateIN": { "$date": "2025-08-05T12:00:00Z" },
+    "dateIN": "2025/08/05",
     "stagnant": ""
   },
   {
@@ -160,7 +160,7 @@ db.items.insertMany([
     "itemClass": "med",
     "itemType": "unit",
     "itemQty": 40,
-    "dateIN": { "$date": "2025-08-05T13:30:00Z" },
-    "expiry": { "$date": "2026-03-15T00:00:00Z" }
+    "dateIN": "2025-08-05",
+    "expiry": "2026/03/15"
   },
 ]);

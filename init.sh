@@ -12,3 +12,6 @@ docker exec -i babybargains-ims-mongo-1 mongosh < db/seed.js
 
 echo "Done!"
 
+# other useful
+# docker compose build backend
+# docker compose up -d
