@@ -8,6 +8,14 @@ services:
       - ./backend:/app # any code changed in backend during runtime is instantly updated
     depends_on:
       - mongo
+  
+  scheduler:
+    build: ./services
+    container_name: babybargains-ims-scheduler
+    volumes:
+      - ./services/app:/app/app
+    depends_on:
+      - mongo
 
   frontend:
     build: ./frontend

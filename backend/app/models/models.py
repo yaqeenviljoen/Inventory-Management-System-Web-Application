@@ -8,7 +8,7 @@ from datetime import datetime
 
 # ------------[Other]----------------
 class BulkDeleteRequest(BaseModel):
-    itemCodes: List[str]
+    itemDescs: List[str]
 # ------------[Enums]----------------
 class ItemClass(str, Enum):
     FOOD = "food"
@@ -28,6 +28,11 @@ class EmployeeClass(str, Enum):
     CLERK = "clerk"
     STOCKTAKING = "stocktaking"
 
+class Interest(str, Enum):
+    STAGNANT = "stagnant"
+    SLOW = "slow"
+    NORMAL = "normal"
+    BESTSELLER = "bestseller"
 
 # ------------[Collections]----------------
 class Employee(BaseModel):
@@ -37,31 +42,34 @@ class Employee(BaseModel):
     emplEmail: Optional[str] = None
     emplPhone: Optional[str] = None
     emplLocation: str 
-
+    emplPass: str
 
 class Branch(BaseModel):
     branchID: str
     branchName: str
     branchManager: str 
+    branchContact: str
 
 class Items(BaseModel):
     itemCode: str
     itemDesc: str
-    itemClass: ItemClass
     itemColour: str
-    inTransit: bool
     itemCost: float 
     itemSell: float 
     itemLocation: str 
     itemOrder: str 
-    dateIN: datetime
-    expiry: datetime
+    itemClass: ItemClass
+    dateIN: str
+    expiry: str
+    expired: bool
+    intrest: Interest
+    counted: bool
 
 class Order(BaseModel):
     orderNum: str
     supplierID: str                
     status: OrderStatus
-    orderDate: datetime
+    orderDate: str
     orderItems: list[Items]
 
 class Supplier(BaseModel):
@@ -73,7 +81,7 @@ class Supplier(BaseModel):
 
 class Transfer(BaseModel):
     transferNum: str
-    transferDate: datetime
+    transferDate: str
     transferSrc: str 
     transferDest: str 
     transferAuth: str 
@@ -87,12 +95,14 @@ class UpdateEmployee(BaseModel):
     emplEmail: Optional[str] = None
     emplPhone: Optional[str] = None
     emplLocation: Optional[str] = None 
-
+    emplPass: Optional[str] = None 
 
 class UpdateBranch(BaseModel):
     branchID: Optional[str] = None
     branchName: Optional[str] = None
     branchManager: Optional[str] = None 
+    branchContact: Optional[str] = None
+
 
 class UpdateItems(BaseModel):
     itemCode: Optional[str] = None
@@ -100,18 +110,20 @@ class UpdateItems(BaseModel):
     itemClass: Optional[ItemClass] = None
     itemColour: Optional[str] = None
     inTransit: Optional[bool] = None
-    itemCost: Optional[float] = None
-    itemSell: Optional[float] = None
+    itemCost: Optional[float ] = None
+    itemSell: Optional[float ] = None
     itemLocation: Optional[str] = None 
     itemOrder: Optional[str] = None 
-    #dateIN: datetime
-    #expiry: datetime
+    dateIN: Optional[str] = None
+    expiry: Optional[str] = None
+    expired: Optional[bool] = None
+    intrest: Optional[Interest] = None
 
 class UpdateOrder(BaseModel):
     orderNum: Optional[str] = None
     supplierID: Optional[str] = None                
     status: Optional[OrderStatus] = None
-    #orderDate: datetime
+    orderDate: str
     orderItems: Optional[List[Items]] = None
 
 class UpdateSupplier(BaseModel):
@@ -123,7 +135,7 @@ class UpdateSupplier(BaseModel):
 
 class UpdateTransfer(BaseModel):
     transferNum: Optional[str] = None
-    #transferDate: datetime
+    transferDate: str
     transferSrc: Optional[str] = None 
     transferDest: Optional[str] = None 
     transferAuth: Optional[str] = None 

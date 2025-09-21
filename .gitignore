@@ -1,0 +1,24 @@
+# Bytecode / cache
+__pycache__/
+*.pyc
+
+# Environment
+.env
+.env.local
+
+# Node modules (React/Vite frontend)
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+backend/__pycache__/
+*.log
+
+# Docker volumes if mounted locally
+db/data/
+
+# vscode preferences
+.vscode/
+
+venv/
+*/venv/
