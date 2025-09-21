@@ -36,8 +36,8 @@ async def deleteBranch(branchID: str):
     result = await db["branch"].delete_one({"branchID":branchID})
     return {"deleted": result.deleted_count}
 
-async def deleteEmployee(employeeID: str):
-    result = await db["employee"].delete_one({"employeeID":employeeID})
+async def deleteEmployee(emplID: str):
+    result = await db["employee"].delete_one({"emplID":emplID})
     return {"deleted": result.deleted_count}
 
 async def deleteSupplier(supplierID: str):
@@ -56,8 +56,8 @@ async def deleteSingleItem(itemCode: str):
     result = await db["items"].delete_one({"itemCode":itemCode})
     return {"deleted": result.deleted_count}
 
-async def deleteBulkItems(itemCodes: List[str]):
-    result = await db["items"].delete_many({"itemCode": {"$in":itemCodes}})
+async def deleteBulkItems(itemDescs: List[str]):
+    result = await db["items"].delete_many({"itemDesc": {"$in":itemDescs}})
     return {"deleted": result.deleted_count}
 
 #-----------------[Find]-----------------------
@@ -116,7 +116,7 @@ async def updateBranch(branchID: str, query: dict):
         return{"message" : "No fields to update."}
     result = await db["branch"].update_one(
         {"branchID": branchID},
-        {"$set": query}
+        {"$set": updates}
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
 
@@ -126,7 +126,7 @@ async def updateEmployee(employeeID: str, query: dict):
         return{"message" : "No fields to update."}
     result = await db["employee"].update_one(
         {"employeeID": employeeID},
-        {"$set": query}
+        {"$set": updates}
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
 
@@ -136,7 +136,7 @@ async def updateSupplier(supplierID: str, query: dict):
         return{"message" : "No fields to update."}
     result = await db["supplier"].update_one(
         {"supplierID": supplierID},
-        {"$set": query}
+        {"$set": updates}
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
 
@@ -146,7 +146,7 @@ async def updateOrder(orderNum: str, query: dict):
         return{"message" : "No fields to update."}
     result = await db["order"].update_one(
         {"orderNum": orderNum},
-        {"$set": query}
+        {"$set": updates}
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
 
@@ -156,7 +156,7 @@ async def updateTransfer(transferNum: str, query: dict):
         return{"message" : "No fields to update."}
     result = await db["transfer"].update_one(
         {"transferNum": transferNum},
-        {"$set": query}
+        {"$set": updates}
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
 
@@ -166,6 +166,16 @@ async def updateItem(itemCode: str, query: dict):
         return{"message" : "No fields to update."}
     result = await db["items"].update_one(
         {"itemCode": itemCode},
-        {"$set": query}
+        {"$set": updates}
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
+
+# sets all items "counted" field to true/false
+async def setItemsCounted(counted: bool):
+    result = await db["items"].update_many({}, {"$set": {"counted":counted}})
+    return {
+        "matched": result.matched_count,
+        "modified": result.modified_count,
+        "counted": counted,
+        "message": f"All items 'counted' set to {counted}"
+    }

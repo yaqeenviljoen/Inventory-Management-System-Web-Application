@@ -8,7 +8,7 @@ from datetime import datetime
 
 # ------------[Other]----------------
 class BulkDeleteRequest(BaseModel):
-    itemCodes: List[str]
+    itemDescs: List[str]
 # ------------[Enums]----------------
 class ItemClass(str, Enum):
     FOOD = "food"
@@ -28,6 +28,11 @@ class EmployeeClass(str, Enum):
     CLERK = "clerk"
     STOCKTAKING = "stocktaking"
 
+class Interest(str, Enum):
+    STAGNANT = "stagnant"
+    SLOW = "slow"
+    NORMAL = "normal"
+    BESTSELLER = "bestseller"
 
 # ------------[Collections]----------------
 class Employee(BaseModel):
@@ -37,25 +42,28 @@ class Employee(BaseModel):
     emplEmail: Optional[str] = None
     emplPhone: Optional[str] = None
     emplLocation: str 
-
+    emplPass: str
 
 class Branch(BaseModel):
     branchID: str
     branchName: str
     branchManager: str 
+    branchContact: str
 
 class Items(BaseModel):
     itemCode: str
     itemDesc: str
-    itemClass: ItemClass
     itemColour: str
-    inTransit: bool
     itemCost: float 
     itemSell: float 
     itemLocation: str 
     itemOrder: str 
+    itemClass: ItemClass
     dateIN: str
     expiry: str
+    expired: bool
+    intrest: Interest
+    counted: bool
 
 class Order(BaseModel):
     orderNum: str
@@ -87,12 +95,14 @@ class UpdateEmployee(BaseModel):
     emplEmail: Optional[str] = None
     emplPhone: Optional[str] = None
     emplLocation: Optional[str] = None 
-
+    emplPass: Optional[str] = None 
 
 class UpdateBranch(BaseModel):
     branchID: Optional[str] = None
     branchName: Optional[str] = None
     branchManager: Optional[str] = None 
+    branchContact: Optional[str] = None
+
 
 class UpdateItems(BaseModel):
     itemCode: Optional[str] = None
@@ -100,12 +110,14 @@ class UpdateItems(BaseModel):
     itemClass: Optional[ItemClass] = None
     itemColour: Optional[str] = None
     inTransit: Optional[bool] = None
-    itemCost: Optional[float] = None
-    itemSell: Optional[float] = None
+    itemCost: Optional[float ] = None
+    itemSell: Optional[float ] = None
     itemLocation: Optional[str] = None 
     itemOrder: Optional[str] = None 
-    dateIN: str
-    expiry: str
+    dateIN: Optional[str] = None
+    expiry: Optional[str] = None
+    expired: Optional[bool] = None
+    intrest: Optional[Interest] = None
 
 class UpdateOrder(BaseModel):
     orderNum: Optional[str] = None

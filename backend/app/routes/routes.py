@@ -1,10 +1,10 @@
 # backend/app/routes/routes.py
-from fastapi import APIRouter
+from fastapi import APIRouter, Body
 from typing import Optional
 
 # I know you're tempted to import * but DONT. It make circular import
 from ..models.models import BulkDeleteRequest, Employee, Branch, Items, Order, Supplier, Transfer, UpdateBranch, UpdateEmployee, UpdateItems, UpdateOrder, UpdateSupplier, UpdateTransfer
-from ..crud import createBranch, createBulkItem, createEmployee, createOrder, createSingleItem, createSupplier, createTransfer, deleteBranch, deleteBulkItems, deleteEmployee, deleteOrder, deleteSingleItem, deleteSupplier, deleteTransfer, findBranch, findEmployee, findSupplier, findOrder, findItem, findTransfer, updateBranch, updateItem, updateOrder, updateSupplier, updateTransfer
+from ..crud import createBranch, createBulkItem, createEmployee, createOrder, createSingleItem, createSupplier, createTransfer, deleteBranch, deleteBulkItems, deleteEmployee, deleteOrder, deleteSingleItem, deleteSupplier, deleteTransfer, findBranch, findEmployee, findSupplier, findOrder, findItem, findTransfer, setItemsCounted, updateBranch, updateItem, updateOrder, updateSupplier, updateTransfer
 
 router = APIRouter()
 
@@ -50,7 +50,7 @@ async def getSupplier(
     supplierName: str = None,
     supplierContact: str = None,
     supplierPhone: str = None,
-    supplierCatalogue: str = None
+    supplierCatalogueItemCode: Optional[str] = None
 ):
     filters = {}
     if supplierID:
@@ -61,11 +61,10 @@ async def getSupplier(
         filters["supplierContact"] = supplierContact
     if supplierPhone:
         filters["supplierPhone"] = supplierPhone
-    if supplierCatalogue:
-        filters["supplierCatalogue.itemCode"] = supplierCatalogue
+    if supplierCatalogueItemCode:
+        filters["supplierCatalogue.itemCode"] = supplierCatalogueItemCode
     return await findSupplier(filters)
 
-# 09/09 | Search by orderDate not functional
 @router.post("/search/order")
 async def getOrder(
     orderNum: str = None,
@@ -87,7 +86,6 @@ async def getOrder(
         filters["orderItems.itemCode"] = orderItems
     return await findOrder(filters)
 
-# 09/09 | Search by transferDate not functional
 @router.post("/search/transfer")
 async def getTransfer(
     transferNum: str = None,
@@ -114,14 +112,20 @@ async def getTransfer(
 
 @router.post("/delete/bulkitem")
 async def removeBulkItem(query: BulkDeleteRequest):
-    return await deleteBulkItems(query.itemCodes)
+    return await deleteBulkItems(query.itemDescs)
+
+# sets all items "counted" field to true/false
+@router.post("/items/set-counted")
+async def setCounted(counted: bool = Body(..., embed=True)):
+    return await setItemsCounted(counted)
 
 # ------------[GET]-----------
 @router.get("/search/branch")
 async def getBranch(
     branchID: str = None,
     branchName: str = None,
-    branchManager: str = None
+    branchManager: str = None,
+    branchContact: str = None
 ):
     filters = {}
     if branchID:
@@ -130,6 +134,8 @@ async def getBranch(
         filters["branchName"] = branchName
     if branchManager:
         filters["branchManager"] = branchManager
+    if branchContact:
+        filters["branchContact"] = branchContact
     return await findBranch(filters)
 
 @router.get("/search/employee")
@@ -139,7 +145,8 @@ async def getEmployee(
     emplClass: str = None,
     emplEmail: str = None,
     emplPhone: str = None,
-    emplLocation: str = None
+    emplLocation: str = None,
+    emplPass: str = None
 ):
     filters = {}
     if emplID:
@@ -154,22 +161,25 @@ async def getEmployee(
         filters["emplPhone"] = emplPhone
     if emplLocation:
         filters["emplLocation"] = emplLocation
+    if emplPass:
+        filters["emplPass"] = emplPass
     return await findEmployee(filters)
 
-# probkems
 @router.get("/search/item")
 async def getItem(
     itemCode: str = None,
     itemDesc: str = None,
     itemClass: str = None,
     itemColour: str = None,
-    inTransit: Optional[bool] = None, # 
     itemCost: Optional[float] = None, # 
     itemSell: Optional[float] = None, # 
     itemLocation: str = None,
     itemOrder: str = None,
     dateIN: str = None,
-    expiry: str = None, 
+    expiry: str = None,
+    expired: Optional[bool] = None,
+    interest: str = None,
+    counted: Optional[bool] = None
 ):
     filters = {}
     if itemCode:
@@ -180,8 +190,6 @@ async def getItem(
         filters["itemClass"] = itemClass
     if itemColour:
         filters["itemColour"] = itemColour
-    if inTransit is not None:
-        filters["inTransit"] = inTransit
     if itemCost is not None:
         filters["itemCost"] = itemCost
     if itemSell is not None:
@@ -194,6 +202,12 @@ async def getItem(
         filters["dateIN"] = dateIN
     if expiry:
         filters["expiry"] = expiry
+    if expired is not None:
+        filters["expired"] = expired
+    if interest:
+        filters["interest"] = interest
+    if counted is not None:
+        filters["counted"] = counted
     return await findItem(filters)
 
 
@@ -202,9 +216,9 @@ async def getItem(
 async def removeBranch(branchID:str):
     return await deleteBranch(branchID)
 
-@router.delete("/delete/employee/{employeeID}")
-async def removeEmployee(employeeID:str):
-    return await deleteEmployee(employeeID)
+@router.delete("/delete/employee/{emplID}")
+async def removeEmployee(emplID:str):
+    return await deleteEmployee(emplID)
 
 @router.delete("/delete/supplier/{supplierID}")
 async def removeSupplier(supplierID:str):
