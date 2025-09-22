@@ -64,6 +64,7 @@ class Items(BaseModel):
     expired: bool
     intrest: Interest
     counted: bool
+    damaged:bool
 
 class Order(BaseModel):
     orderNum: str
@@ -118,6 +119,7 @@ class UpdateItems(BaseModel):
     expiry: Optional[str] = None
     expired: Optional[bool] = None
     intrest: Optional[Interest] = None
+    damaged:Optional[bool] = None
 
 class UpdateOrder(BaseModel):
     orderNum: Optional[str] = None

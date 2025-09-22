@@ -179,7 +179,8 @@ async def getItem(
     expiry: str = None,
     expired: Optional[bool] = None,
     interest: str = None,
-    counted: Optional[bool] = None
+    counted: Optional[bool] = None,
+    damaged: Optional[bool] = None
 ):
     filters = {}
     if itemCode:
@@ -208,6 +209,8 @@ async def getItem(
         filters["interest"] = interest
     if counted is not None:
         filters["counted"] = counted
+    if damaged is not None:
+        filters["damaged"] = damaged
     return await findItem(filters)
 
 

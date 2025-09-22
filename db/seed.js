@@ -86,7 +86,8 @@ db.transfer.insertMany([
               "itemQty": 10,
               "dateIN": "2025/08/04",
               "interest": "slow",
-              "counted": false
+              "counted": false,
+              "damaged":false
             },
             {
               "itemCode": "I-000006",
@@ -100,7 +101,8 @@ db.transfer.insertMany([
               "itemQty": 25,
               "dateIN": "2025/08/04",
               "interest": "normal",
-              "counted": false
+              "counted": false,
+              "damaged":false
             }
         ]
     }
@@ -120,7 +122,8 @@ db.items.insertMany([
     "expiry": "2026/01/01",
     "expired": true,
     "interest": "slow",
-    "counted": false
+    "counted": false,
+    "damaged":false
   },
   {
     "itemCode": "I-000002",
@@ -134,7 +137,8 @@ db.items.insertMany([
     "expiry": "2026/02/15",
     "expired": true,
     "interest": "slow",
-    "counted": false
+    "counted": false,
+    "damaged":false
   },
   {
     "itemCode": "I-000003",
@@ -146,7 +150,8 @@ db.items.insertMany([
     "itemClass": "care",
     "dateIN": "2025/08/03",
     "interest": "slow",
-    "counted": false
+    "counted": false,
+    "damaged":false
   },
   {
     "itemCode": "I-000004",
@@ -160,7 +165,8 @@ db.items.insertMany([
     "expiry": "2026/05/01",
     "expired":true,
     "interest":"slow",
-    "counted":false
+    "counted":false,
+    "damaged":false
   },
   {
     "itemCode": "I-000005",
@@ -172,7 +178,8 @@ db.items.insertMany([
     "itemClass": "clothing",
     "dateIN": "2025/08/04",
     "interest": "slow",
-    "counted": false
+    "counted": false,
+    "damaged":false
   },
   {
     "itemCode": "I-000006",
@@ -184,7 +191,8 @@ db.items.insertMany([
     "itemClass": "toys",
     "dateIN": "2025/08/04",
     "interest": "slow",
-    "counted": false
+    "counted": false,
+    "damaged":false
   },
   {
     "itemCode": "I-000007",
@@ -196,7 +204,8 @@ db.items.insertMany([
     "itemClass": "travel",
     "dateIN": "2025/08/05",
     "interest": "slow",
-    "counted": false
+    "counted": false,
+    "damaged":false
   },
   {
     "itemCode": "I-000008",
@@ -210,6 +219,7 @@ db.items.insertMany([
     "expiry": "2026/03/15",
     "expired":true,
     "interest":"slow",
-    "counted":false
+    "counted":false,
+    "damaged":false
   },
 ]);
