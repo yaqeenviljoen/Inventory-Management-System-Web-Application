@@ -24,14 +24,14 @@ db.order.insertMany([
         "orderDate": "2025/08/17", 
         "orderItems": [
             {
-              "itemCode": "I-000001",
+              "itemCode": "I-ff0001",
               "itemDesc": "Organic baby formula - stage 1",
               "itemCost": 12.50,
               "itemOrder": "O-000001",
               "itemClass": "food",
             },
             {
-              "itemCode": "I-000002",
+              "itemCode": "I-ff0002",
               "itemDesc": "Infant cereal with iron",
               "itemCost": 4.20,
               "itemOrder": "O-000001",
@@ -50,13 +50,13 @@ db.supplier.insertMany([
         "supplierPhone": "083 512 7854", 
         "supplierCatalogue": [
           {
-            "itemCode": "I-000003",
+            "itemCode": "I-ca0003",
             "itemDesc": "Baby lotion - sensitive skin",
             "itemCost": 3.10,
             "itemClass": "care",
           },
           {
-            "itemCode": "I-000004",
+            "itemCode": "I-mm0004",
             "itemDesc": "Infant vitamin D drops",
             "itemCost": 6.00,
             "itemClass": "med",
@@ -75,30 +75,26 @@ db.transfer.insertMany([
         "transferAuth": "JHNALC002", 
         "transferItems": [
             {
-              "itemCode": "I-000005",
+              "itemCode": "I-cl0005",
               "itemDesc": "Cotton baby blanket",
               "itemCost": 8.00,
               "itemSell": 14.00,
               "itemLocation": "ATH855",
               "itemOrder": "O-000001",
               "itemClass": "clothing",
-              "itemType": "unit",
-              "itemQty": 10,
               "dateIN": "2025/08/04",
               "interest": "slow",
               "counted": false,
               "damaged":false
             },
             {
-              "itemCode": "I-000006",
+              "itemCode": "I-tt0006",
               "itemDesc": "Plush teddy bear rattle",
               "itemCost": 5.50,
               "itemSell": 9.00,
               "itemLocation": "BVT289",
               "itemOrder": "O-000001",
               "itemClass": "toys",
-              "itemType": "unit",
-              "itemQty": 25,
               "dateIN": "2025/08/04",
               "interest": "normal",
               "counted": false,
@@ -111,7 +107,7 @@ db.transfer.insertMany([
 // ========== Items ==========
 db.items.insertMany([
   {
-    "itemCode": "I-000001",
+    "itemCode": "I-ff0001",
     "itemDesc": "Organic baby formula - stage 1",
     "itemCost": 12.50,
     "itemSell": 18.00,
@@ -126,7 +122,7 @@ db.items.insertMany([
     "damaged":false
   },
   {
-    "itemCode": "I-000002",
+    "itemCode": "I-ff0002",
     "itemDesc": "Infant cereal with iron",
     "itemCost": 4.20,
     "itemSell": 7.50,
@@ -141,7 +137,7 @@ db.items.insertMany([
     "damaged":false
   },
   {
-    "itemCode": "I-000003",
+    "itemCode": "I-ca0003",
     "itemDesc": "Baby lotion - sensitive skin",
     "itemCost": 3.10,
     "itemSell": 6.20,
@@ -154,7 +150,7 @@ db.items.insertMany([
     "damaged":false
   },
   {
-    "itemCode": "I-000004",
+    "itemCode": "I-mm0004",
     "itemDesc": "Infant vitamin D drops",
     "itemCost": 6.00,
     "itemSell": 9.50,
@@ -169,7 +165,7 @@ db.items.insertMany([
     "damaged":false
   },
   {
-    "itemCode": "I-000005",
+    "itemCode": "I-cl0005",
     "itemDesc": "Cotton baby blanket",
     "itemCost": 8.00,
     "itemSell": 14.00,
@@ -182,7 +178,7 @@ db.items.insertMany([
     "damaged":false
   },
   {
-    "itemCode": "I-000006",
+    "itemCode": "I-tt0006",
     "itemDesc": "Plush teddy bear rattle",
     "itemCost": 5.50,
     "itemSell": 9.00,
@@ -195,20 +191,20 @@ db.items.insertMany([
     "damaged":false
   },
   {
-    "itemCode": "I-000007",
+    "itemCode": "I-ca0007",
     "itemDesc": "Baby travel stroller",
     "itemCost": 85.00,
     "itemSell": 120.00,
     "itemLocation": "RND456",
     "itemOrder": "O-000001",
-    "itemClass": "travel",
+    "itemClass": "care",
     "dateIN": "2025/08/05",
     "interest": "slow",
     "counted": false,
     "damaged":false
   },
   {
-    "itemCode": "I-000008",
+    "itemCode": "I-mm0008",
     "itemDesc": "Soothing diaper rash cream",
     "itemCost": 2.90,
     "itemSell": 5.50,
