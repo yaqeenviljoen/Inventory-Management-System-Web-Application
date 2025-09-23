@@ -90,10 +90,10 @@ async def getOrder(
 async def removeBulkItem(query: BulkDeleteRequest):
     return await deleteBulkItems(query.itemDescs)
 
-# sets all items "counted" field to true/false
+# sets all items "counted" field to true/false for branchID
 @router.post("/items/set-counted")
-async def setCounted(counted: bool = Body(..., embed=True)):
-    return await setItemsCounted(counted)
+async def setCounted(branchID: str, counted: bool = Body(..., embed=True)):
+    return await setItemsCounted(branchID, counted)
 
 # ------------[GET]-----------
 @router.get("/search/branch")

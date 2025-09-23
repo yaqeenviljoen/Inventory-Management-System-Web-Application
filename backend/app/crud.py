@@ -110,18 +110,6 @@ async def findItem(query: dict):
     return results
 
 # get dashboard data for employee logged in
-# total stock for location
-# db.items.countDocuments({itemLocation:"itemLocation"});
-# total damaged items for location
-# db.items.countDocuments({itemLocation:"itemLocation", damaged:true});
-# total transfers
-# db.order.find(
-#     { $or:
-#         [{transferDest:""},
-#         {transferSrc:""}],
-#         completed:false
-#     }
-# );
 async def findDashData(query: str):
     try:
         # get branch of employee
@@ -232,8 +220,8 @@ async def updateItem(itemCode: str, query: dict):
     return {"matched": result.matched_count, "modified": result.modified_count}
 
 # sets all items "counted" field to true/false
-async def setItemsCounted(counted: bool):
-    result = await db["items"].update_many({}, {"$set": {"counted":counted}})
+async def setItemsCounted(branchID: str, counted: bool):
+    result = await db["items"].update_many({"itemLocation": branchID}, {"$set": {"counted":counted}})
     return {
         "matched": result.matched_count,
         "modified": result.modified_count,
