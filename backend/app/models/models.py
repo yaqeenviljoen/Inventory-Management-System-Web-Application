@@ -18,9 +18,9 @@ class ItemClass(str, Enum):
     TOYS = "toys"
 
 class OrderStatus(str, Enum):
-    INCOMPLETE = "Incomplete"
-    PARTIAL = "Partial"
-    COMPLETE = "Complete"
+    INCOMPLETE = "incomplete"
+    PARTIAL = "partial"
+    COMPLETE = "complete"
 
 class EmployeeClass(str, Enum):
     ADMIN = "admin"
@@ -64,6 +64,7 @@ class Items(BaseModel):
     expired: bool
     intrest: Interest
     counted: bool
+    damaged:bool
 
 class Order(BaseModel):
     orderNum: str
@@ -85,6 +86,7 @@ class Transfer(BaseModel):
     transferSrc: str 
     transferDest: str 
     transferAuth: str 
+    completed: bool
     transferItems: list[Items] = Field(default_factory=list)
 
 # ------------[update collections]----------------
@@ -118,6 +120,7 @@ class UpdateItems(BaseModel):
     expiry: Optional[str] = None
     expired: Optional[bool] = None
     intrest: Optional[Interest] = None
+    damaged:Optional[bool] = None
 
 class UpdateOrder(BaseModel):
     orderNum: Optional[str] = None
@@ -139,4 +142,5 @@ class UpdateTransfer(BaseModel):
     transferSrc: Optional[str] = None 
     transferDest: Optional[str] = None 
     transferAuth: Optional[str] = None 
+    completed: Optional[bool] = None
     transferItems: Optional[List[Items]] = None

@@ -109,6 +109,55 @@ async def findItem(query: dict):
         results.append(doc)
     return results
 
+# get dashboard data for employee logged in
+async def findDashData(query: str):
+    try:
+        # get branch of employee
+        empl = await db["employee"].find_one({"emplID": query})
+        if not empl:
+            return {"error": "emplID not found."}
+        
+        branchID = empl.get("emplLocation")
+        if not branchID:
+            return{"error": "Employee is not assigned to a branch."}
+        
+        # get total stock for branchID
+        totalStock = await db["items"].count_documents({"itemLocation": branchID})
+
+        # get total damaged items for branchID
+        totalDamaged = await db["items"].count_documents({"itemLocation": branchID, "damaged": True})
+
+        # get transfers that branchID is involved in that are "completed": false
+        transferFinder = db["transfer"].find(
+            {
+                "$and":[
+                    {"completed": False},
+                    {"$or": [
+                        {"transferSrc": branchID},
+                        {"transferDest": branchID}
+                    ]}
+                ]
+            },
+            {
+                "transferNum":1
+            }
+        )
+        transfers = await transferFinder.to_list(length=None)
+
+        transferNums = [
+            t["transferNum"] for t in transfers
+        ]
+
+        return {
+            "branchID": branchID,
+            "totalStock": totalStock,
+            "totalDamaged": totalDamaged,
+            "pendingTransfers": transferNums
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
+
 #-----------------[update]-----------------------
 async def updateBranch(branchID: str, query: dict):
     updates = {k:v for k, v in query.items() if v is not None}
@@ -170,9 +219,9 @@ async def updateItem(itemCode: str, query: dict):
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
 
-# sets all items "counted" field to true/false
-async def setItemsCounted(counted: bool):
-    result = await db["items"].update_many({}, {"$set": {"counted":counted}})
+# sets all items "counted" field to true/false for branchID
+async def setItemsCounted(branchID: str, counted: bool):
+    result = await db["items"].update_many({"itemLocation": branchID}, {"$set": {"counted":counted}})
     return {
         "matched": result.matched_count,
         "modified": result.modified_count,

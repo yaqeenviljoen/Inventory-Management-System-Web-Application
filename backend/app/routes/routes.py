@@ -4,7 +4,7 @@ from typing import Optional
 
 # I know you're tempted to import * but DONT. It make circular import
 from ..models.models import BulkDeleteRequest, Employee, Branch, Items, Order, Supplier, Transfer, UpdateBranch, UpdateEmployee, UpdateItems, UpdateOrder, UpdateSupplier, UpdateTransfer
-from ..crud import createBranch, createBulkItem, createEmployee, createOrder, createSingleItem, createSupplier, createTransfer, deleteBranch, deleteBulkItems, deleteEmployee, deleteOrder, deleteSingleItem, deleteSupplier, deleteTransfer, findBranch, findEmployee, findSupplier, findOrder, findItem, findTransfer, setItemsCounted, updateBranch, updateItem, updateOrder, updateSupplier, updateTransfer
+from ..crud import createBranch, createBulkItem, createEmployee, createOrder, createSingleItem, createSupplier, createTransfer, deleteBranch, deleteBulkItems, deleteEmployee, deleteOrder, deleteSingleItem, deleteSupplier, deleteTransfer, findBranch, findDashData, findEmployee, findSupplier, findOrder, findItem, findTransfer, setItemsCounted, updateBranch, updateItem, updateOrder, updateSupplier, updateTransfer
 
 router = APIRouter()
 
@@ -86,38 +86,14 @@ async def getOrder(
         filters["orderItems.itemCode"] = orderItems
     return await findOrder(filters)
 
-@router.post("/search/transfer")
-async def getTransfer(
-    transferNum: str = None,
-    transferDate: str = None, 
-    transferSrc: str = None,
-    transferDest: str = None,
-    transferAuth: str = None,
-    transferItems: str = None,
-):
-    filters = {}
-    if transferNum:
-        filters["transferNum"] = transferNum
-    if transferDate:
-        filters["transferDate"] = transferDate
-    if transferSrc:
-        filters["transferSrc"] = transferSrc
-    if transferDest:
-        filters["transferDest"] = transferDest
-    if transferAuth:
-        filters["transferAuth"] = transferAuth
-    if transferItems:
-        filters["transferItems.itemCode"] = transferItems
-    return await findTransfer(filters)
-
 @router.post("/delete/bulkitem")
 async def removeBulkItem(query: BulkDeleteRequest):
     return await deleteBulkItems(query.itemDescs)
 
-# sets all items "counted" field to true/false
+# sets all items "counted" field to true/false for branchID
 @router.post("/items/set-counted")
-async def setCounted(counted: bool = Body(..., embed=True)):
-    return await setItemsCounted(counted)
+async def setCounted(branchID: str, counted: bool = Body(..., embed=True)):
+    return await setItemsCounted(branchID, counted)
 
 # ------------[GET]-----------
 @router.get("/search/branch")
@@ -179,7 +155,8 @@ async def getItem(
     expiry: str = None,
     expired: Optional[bool] = None,
     interest: str = None,
-    counted: Optional[bool] = None
+    counted: Optional[bool] = None,
+    damaged: Optional[bool] = None
 ):
     filters = {}
     if itemCode:
@@ -208,8 +185,41 @@ async def getItem(
         filters["interest"] = interest
     if counted is not None:
         filters["counted"] = counted
+    if damaged is not None:
+        filters["damaged"] = damaged
     return await findItem(filters)
 
+@router.get("/search/transfer")
+async def getTransfer(
+    transferNum: str = None,
+    transferDate: str = None, 
+    transferSrc: str = None,
+    transferDest: str = None,
+    transferAuth: str = None,
+    completed: Optional[bool] = None,
+    transferItems: str = None,
+):
+    filters = {}
+    if transferNum:
+        filters["transferNum"] = transferNum
+    if transferDate:
+        filters["transferDate"] = transferDate
+    if transferSrc:
+        filters["transferSrc"] = transferSrc
+    if transferDest:
+        filters["transferDest"] = transferDest
+    if transferAuth:
+        filters["transferAuth"] = transferAuth
+    if completed is not None:
+        filters["completed"] = completed
+    if transferItems:
+        filters["transferItems.itemCode"] = transferItems
+    return await findTransfer(filters)
+
+# get dashboard data for employee logged in
+@router.get("/dashdata")
+async def getDashData(emplID: str):
+    return await findDashData(emplID)
 
 # ------------[DELETE]-----------
 @router.delete("/delete/branch/{branchID}")
