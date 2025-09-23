@@ -219,7 +219,7 @@ async def updateItem(itemCode: str, query: dict):
     )
     return {"matched": result.matched_count, "modified": result.modified_count}
 
-# sets all items "counted" field to true/false
+# sets all items "counted" field to true/false for branchID
 async def setItemsCounted(branchID: str, counted: bool):
     result = await db["items"].update_many({"itemLocation": branchID}, {"$set": {"counted":counted}})
     return {
