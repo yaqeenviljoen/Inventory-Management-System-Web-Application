@@ -20,7 +20,7 @@ db.order.insertMany([
     { 
         "orderNum": "O-000001", 
         "supplierID": "PMP022",
-        "status": "PENDING",
+        "status": "partial",
         "orderDate": "2025/08/17", 
         "orderItems": [
             {
@@ -73,6 +73,7 @@ db.transfer.insertMany([
         "transferSrc": "ATH855", 
         "transferDest": "RND456", 
         "transferAuth": "JHNALC002", 
+        "completed": false,
         "transferItems": [
             {
               "itemCode": "I-cl0005",

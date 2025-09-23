@@ -18,9 +18,9 @@ class ItemClass(str, Enum):
     TOYS = "toys"
 
 class OrderStatus(str, Enum):
-    INCOMPLETE = "Incomplete"
-    PARTIAL = "Partial"
-    COMPLETE = "Complete"
+    INCOMPLETE = "incomplete"
+    PARTIAL = "partial"
+    COMPLETE = "complete"
 
 class EmployeeClass(str, Enum):
     ADMIN = "admin"
@@ -86,6 +86,7 @@ class Transfer(BaseModel):
     transferSrc: str 
     transferDest: str 
     transferAuth: str 
+    completed: bool
     transferItems: list[Items] = Field(default_factory=list)
 
 # ------------[update collections]----------------
@@ -141,4 +142,5 @@ class UpdateTransfer(BaseModel):
     transferSrc: Optional[str] = None 
     transferDest: Optional[str] = None 
     transferAuth: Optional[str] = None 
+    completed: Optional[bool] = None
     transferItems: Optional[List[Items]] = None

@@ -109,6 +109,67 @@ async def findItem(query: dict):
         results.append(doc)
     return results
 
+# get dashboard data for employee logged in
+# total stock for location
+# db.items.countDocuments({itemLocation:"itemLocation"});
+# total damaged items for location
+# db.items.countDocuments({itemLocation:"itemLocation", damaged:true});
+# total transfers
+# db.order.find(
+#     { $or:
+#         [{transferDest:""},
+#         {transferSrc:""}],
+#         completed:false
+#     }
+# );
+async def findDashData(query: str):
+    try:
+        # get branch of employee
+        empl = await db["employee"].find_one({"emplID": query})
+        if not empl:
+            return {"error": "emplID not found."}
+        
+        branchID = empl.get("emplLocation")
+        if not branchID:
+            return{"error": "Employee is not assigned to a branch."}
+        
+        # get total stock for branchID
+        totalStock = await db["items"].count_documents({"itemLocation": branchID})
+
+        # get total damaged items for branchID
+        totalDamaged = await db["items"].count_documents({"itemLocation": branchID, "damaged": True})
+
+        # get transfers that branchID is involved in that are "completed": false
+        transferFinder = db["transfer"].find(
+            {
+                "$and":[
+                    {"completed": False},
+                    {"$or": [
+                        {"transferSrc": branchID},
+                        {"transferDest": branchID}
+                    ]}
+                ]
+            },
+            {
+                "transferNum":1
+            }
+        )
+        transfers = await transferFinder.to_list(length=None)
+
+        transferNums = [
+            t["transferNum"] for t in transfers
+        ]
+
+        return {
+            "branchID": branchID,
+            "totalStock": totalStock,
+            "totalDamaged": totalDamaged,
+            "pendingTransfers": transferNums
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
+
 #-----------------[update]-----------------------
 async def updateBranch(branchID: str, query: dict):
     updates = {k:v for k, v in query.items() if v is not None}
