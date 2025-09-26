@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   backend:
     build: ./backend
@@ -5,10 +7,10 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app # any code changed in backend during runtime is instantly updated
+      - ./backend:/app   # live-reload backend changes
     depends_on:
       - mongo
-  
+
   scheduler:
     build: ./services
     container_name: babybargains-ims-scheduler
@@ -19,20 +21,26 @@ services:
 
   frontend:
     build: ./frontend
+    container_name: babybargains-ims-frontend
     ports:
       - "3000:3000"
     volumes:
       - ./frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
+    environment:
+      - REACT_APP_API_URL=http://backend:8000
+
 
   mongo:
-    image: mongo:6  # Pulling MongoDB from Docker, no need for own DockerFile in db
+    image: mongo:6
+    container_name: babybargains-ims-mongo
     ports:
       - "27017:27017"
     volumes:
-      - mongo-data:/data/db  # how we store the data
-    command: ["mongod", "--bind_ip_all"]  # let other containers (docker) connect
+      - mongo-data:/data/db
+    command: ["mongod", "--bind_ip_all"]
 
 volumes:
   mongo-data:
