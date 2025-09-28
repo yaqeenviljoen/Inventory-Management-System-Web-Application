@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "../styles/ViewItems";
+//import "../styles/ViewItems";
 
 function ViewItems() {
   const [items, setItems] = useState([]);

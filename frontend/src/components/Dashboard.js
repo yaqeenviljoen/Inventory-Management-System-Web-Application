@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "../styles/Dashboard.css";
+//import "../styles/Dashboard.css";
 
 function Dashboard({ onNavigate }) {
   const [stats, setStats] = useState({

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "../styles/PurchaseStock.css";
+//import "../styles/PurchaseStock.css";
 
 function PurchaseStock() {
   const [suppliers, setSuppliers] = useState([]);
