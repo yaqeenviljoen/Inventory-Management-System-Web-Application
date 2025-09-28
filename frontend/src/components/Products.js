@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "../styles/Products.css";
+import "../styles/Products.css"
 
 function Products() {
   const [items, setItems] = useState([]);
+  const [filteredItems, setFilteredItems] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -28,11 +29,30 @@ function Products() {
     fetchAllItems();
   }, []);
 
+  useEffect(() => {
+    // Real-time search filtering
+    if (searchTerm.trim() === "") {
+      setFilteredItems(items);
+    } else {
+      const filtered = items.filter(item =>
+        item.itemDesc?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setFilteredItems(filtered);
+    }
+  }, [items, searchTerm]);
+
   const fetchAllItems = async () => {
     setLoading(true);
     try {
       const response = await axios.get("http://localhost:8000/search/item");
-      setItems(response.data || []);
+      const allItems = response.data || [];
+      
+      // Remove duplicates by itemCode
+      const uniqueItems = allItems.filter((item, index, arr) => 
+        arr.findIndex(i => i.itemCode === item.itemCode) === index
+      );
+      
+      setItems(uniqueItems);
       setError(null);
     } catch (err) {
       setError("Error fetching items");
@@ -42,23 +62,12 @@ function Products() {
     }
   };
 
-  const searchItems = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get("http://localhost:8000/search/item", {
-        params: { itemDesc: searchTerm }
-      });
-      setItems(response.data || []);
-      setError(null);
-    } catch (err) {
-      setError("Error searching items");
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const addItem = async () => {
+    if (!newItem.itemCode || !newItem.itemDesc) {
+      setError("Item Code and Description are required");
+      return;
+    }
+    
     setLoading(true);
     try {
       await axios.post("http://localhost:8000/add/items/single", {
@@ -103,17 +112,6 @@ function Products() {
     }
   };
 
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
-      searchItems();
-    }
-  };
-
-  const resetSearch = () => {
-    setSearchTerm("");
-    fetchAllItems();
-  };
-
   return (
     <div className="products-container">
       <div className="products-header">
@@ -121,6 +119,7 @@ function Products() {
         <button 
           className="add-button"
           onClick={() => setShowAddForm(!showAddForm)}
+          disabled={loading}
         >
           {showAddForm ? 'Cancel' : 'Add New Item'}
         </button>
@@ -133,16 +132,12 @@ function Products() {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyPress={handleKeyPress}
             placeholder="Search items by description..."
             className="search-input"
           />
-          <button onClick={searchItems} className="search-button" disabled={loading}>
-            Search
-          </button>
-          <button onClick={resetSearch} className="reset-button">
-            Show All
-          </button>
+          <div className="search-info">
+            {searchTerm && `${filteredItems.length} items found`}
+          </div>
         </div>
       </div>
 
@@ -154,17 +149,19 @@ function Products() {
             <div className="form-grid">
               <input
                 type="text"
-                placeholder="Item Code"
+                placeholder="Item Code *"
                 value={newItem.itemCode}
                 onChange={(e) => setNewItem({...newItem, itemCode: e.target.value})}
                 className="form-input"
+                required
               />
               <input
                 type="text"
-                placeholder="Description"
+                placeholder="Description *"
                 value={newItem.itemDesc}
                 onChange={(e) => setNewItem({...newItem, itemDesc: e.target.value})}
                 className="form-input"
+                required
               />
               <select
                 value={newItem.itemClass}
@@ -203,7 +200,7 @@ function Products() {
               />
             </div>
             <button onClick={addItem} className="submit-button" disabled={loading}>
-              Add Item
+              {loading ? 'Adding...' : 'Add Item'}
             </button>
           </div>
         </div>
@@ -213,18 +210,19 @@ function Products() {
         <div className="error-message">
           <span className="error-icon">⚠️</span>
           {error}
+          <button onClick={() => setError(null)} className="close-error">×</button>
         </div>
       )}
 
       {/* Items List */}
       <div className="items-section">
         <div className="items-header">
-          <h2>Items ({items.length})</h2>
+          <h2>Items ({filteredItems.length})</h2>
           {loading && <div className="loading-spinner">Loading...</div>}
         </div>
 
         <div className="items-grid">
-          {items.map((item, index) => (
+          {filteredItems.map((item, index) => (
             <div key={item.itemCode || index} className="item-card">
               <div className="item-header">
                 <h4 className="item-code">{item.itemCode}</h4>
@@ -238,25 +236,26 @@ function Products() {
               <div className="item-details">
                 <div className="detail-row">
                   <span className="detail-label">Cost:</span>
-                  <span className="detail-value">${item.itemCost?.toFixed(2) || '0.00'}</span>
+                  <span className="detail-value">${(parseFloat(item.itemCost) || 0).toFixed(2)}</span>
                 </div>
                 <div className="detail-row">
                   <span className="detail-label">Sell:</span>
-                  <span className="detail-value">${item.itemSell?.toFixed(2) || '0.00'}</span>
+                  <span className="detail-value">${(parseFloat(item.itemSell) || 0).toFixed(2)}</span>
                 </div>
                 <div className="detail-row">
                   <span className="detail-label">Location:</span>
                   <span className="detail-value">{item.itemLocation || 'N/A'}</span>
                 </div>
                 <div className="detail-row">
-                  <span className="detail-label">Date In:</span>
-                  <span className="detail-value">{item.dateIN || 'N/A'}</span>
+                  <span className="detail-label">Interest:</span>
+                  <span className="detail-value">{item.interest || 'normal'}</span>
                 </div>
               </div>
               <div className="item-actions">
                 <button 
                   className="delete-button"
                   onClick={() => deleteItem(item.itemCode)}
+                  disabled={loading}
                 >
                   Delete
                 </button>
@@ -265,10 +264,10 @@ function Products() {
           ))}
         </div>
 
-        {items.length === 0 && !loading && (
+        {filteredItems.length === 0 && !loading && (
           <div className="no-items">
             <span className="no-items-icon">📦</span>
-            <p>No items found</p>
+            <p>{searchTerm ? 'No items match your search' : 'No items found'}</p>
           </div>
         )}
       </div>
