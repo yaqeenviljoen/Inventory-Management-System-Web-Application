@@ -25,7 +25,14 @@ function ViewItems() {
     setLoading(true);
     try {
       const response = await axios.get("http://localhost:8000/search/item");
-      setItems(response.data || []);
+      const allItems = response.data || [];
+      
+      // Remove duplicates by itemCode
+      const uniqueItems = allItems.filter((item, index, arr) => 
+        arr.findIndex(i => i.itemCode === item.itemCode) === index
+      );
+      
+      setItems(uniqueItems);
       setError(null);
     } catch (err) {
       setError("Error fetching items");
@@ -38,8 +45,8 @@ function ViewItems() {
   const filterItems = () => {
     let filtered = [...items];
 
-    // Search filter
-    if (searchTerm) {
+    // Search filter - real-time as user types
+    if (searchTerm.trim()) {
       filtered = filtered.filter(item => 
         item.itemDesc?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.itemCode?.toLowerCase().includes(searchTerm.toLowerCase())

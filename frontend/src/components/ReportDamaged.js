@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import "../styles/ReportDamaged.css";
 
+// Global state to persist changes across page visits
+let globalDamagedState = {};
 
 function ReportDamaged() {
   const [items, setItems] = useState([]);
@@ -18,14 +20,45 @@ function ReportDamaged() {
   }, []);
 
   useEffect(() => {
-    filterItems();
+    // Real-time search filtering
+    if (searchTerm.trim() === "") {
+      setFilteredItems(items);
+    } else {
+      const filtered = items.filter(item =>
+        item.itemDesc?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.itemCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.itemClass?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setFilteredItems(filtered);
+    }
   }, [items, searchTerm]);
+
+  // Function to update dashboard stats
+  const updateDashboardStats = useCallback(() => {
+    // Trigger a custom event to notify dashboard of changes
+    window.dispatchEvent(new CustomEvent('damagedStatsChanged'));
+  }, []);
 
   const fetchItems = async () => {
     setLoading(true);
     try {
       const response = await axios.get("http://localhost:8000/search/item");
-      setItems(response.data || []);
+      const allItems = response.data || [];
+      
+      // Remove duplicates by itemCode
+      const uniqueItems = allItems.filter((item, index, arr) => 
+        arr.findIndex(i => i.itemCode === item.itemCode) === index
+      );
+      
+      // Apply persisted damaged state
+      const itemsWithState = uniqueItems.map(item => ({
+        ...item,
+        damaged: globalDamagedState[item.itemCode] !== undefined 
+          ? globalDamagedState[item.itemCode] 
+          : item.damaged || false
+      }));
+      
+      setItems(itemsWithState);
     } catch (err) {
       setError("Error fetching items");
     } finally {
@@ -33,29 +66,21 @@ function ReportDamaged() {
     }
   };
 
-  const filterItems = () => {
-    let filtered = items;
-
-    if (searchTerm) {
-      filtered = filtered.filter(item =>
-        item.itemDesc?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.itemCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.itemClass?.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
-
-    setFilteredItems(filtered);
-  };
-
   const handleDamagedChange = (itemCode, isDamaged) => {
     setItems(items.map(item =>
       item.itemCode === itemCode ? { ...item, damaged: isDamaged } : item
     ));
     
+    // Update global state for persistence
+    globalDamagedState[itemCode] = isDamaged;
+    
     // Track modified items
     const newModified = new Set(modifiedItems);
     newModified.add(itemCode);
     setModifiedItems(newModified);
+    
+    // Update dashboard stats
+    updateDashboardStats();
   };
 
   const getModifiedItemsData = () => {
@@ -75,12 +100,14 @@ function ReportDamaged() {
       const modifiedItemsData = getModifiedItemsData();
       
       // Here you would update each item's damaged status
-      // For now, we'll simulate the API calls
       console.log("Items damage status would be updated:", modifiedItemsData);
       
       setShowConfirmation(false);
       setShowSuccess(true);
       setModifiedItems(new Set());
+      
+      // Update dashboard stats
+      updateDashboardStats();
       
       setTimeout(() => {
         setShowSuccess(false);
@@ -93,9 +120,12 @@ function ReportDamaged() {
   };
 
   const resetChanges = () => {
+    // Clear global state and fetch fresh data
+    globalDamagedState = {};
     fetchItems();
     setModifiedItems(new Set());
     setError("");
+    updateDashboardStats();
   };
 
   return (

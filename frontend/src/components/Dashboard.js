@@ -16,6 +16,19 @@ function Dashboard({ onNavigate }) {
 
   useEffect(() => {
     fetchDashboardData();
+    
+    // Listen for changes from other components
+    const handleStatsChange = () => {
+      fetchDashboardData();
+    };
+    
+    window.addEventListener('damagedStatsChanged', handleStatsChange);
+    window.addEventListener('stockTakeStatsChanged', handleStatsChange);
+    
+    return () => {
+      window.removeEventListener('damagedStatsChanged', handleStatsChange);
+      window.removeEventListener('stockTakeStatsChanged', handleStatsChange);
+    };
   }, []);
 
   const fetchDashboardData = async () => {
@@ -23,15 +36,30 @@ function Dashboard({ onNavigate }) {
     try {
       // Fetch items
       const itemsResponse = await axios.get("http://localhost:8000/search/item");
-      const items = itemsResponse.data || [];
+      const allItems = itemsResponse.data || [];
+      
+      // Remove duplicates by itemCode
+      const items = allItems.filter((item, index, arr) => 
+        arr.findIndex(i => i.itemCode === item.itemCode) === index
+      );
 
       // Fetch suppliers
       const suppliersResponse = await axios.post("http://localhost:8000/search/supplier", {});
-      const suppliers = suppliersResponse.data || [];
+      const allSuppliers = suppliersResponse.data || [];
+      
+      // Remove duplicates by supplierID
+      const suppliers = allSuppliers.filter((supplier, index, arr) => 
+        arr.findIndex(s => s.supplierID === supplier.supplierID) === index
+      );
 
       // Fetch employees
       const employeesResponse = await axios.get("http://localhost:8000/search/employee");
-      const employees = employeesResponse.data || [];
+      const allEmployees = employeesResponse.data || [];
+      
+      // Remove duplicates by emplID
+      const employees = allEmployees.filter((employee, index, arr) => 
+        arr.findIndex(e => e.emplID === employee.emplID) === index
+      );
 
       // Calculate statistics
       const totalValue = items.reduce((sum, item) => sum + (parseFloat(item.itemSell) || 0), 0);

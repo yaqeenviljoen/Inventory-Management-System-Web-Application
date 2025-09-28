@@ -19,7 +19,14 @@ function PurchaseStock() {
     setLoading(true);
     try {
       const response = await axios.post("http://localhost:8000/search/supplier", {});
-      setSuppliers(response.data || []);
+      const allSuppliers = response.data || [];
+      
+      // Remove duplicates by supplierID
+      const uniqueSuppliers = allSuppliers.filter((supplier, index, arr) => 
+        arr.findIndex(s => s.supplierID === supplier.supplierID) === index
+      );
+      
+      setSuppliers(uniqueSuppliers);
       setError(null);
     } catch (err) {
       setError("Error fetching suppliers");
@@ -35,7 +42,14 @@ function PurchaseStock() {
       const response = await axios.post("http://localhost:8000/search/supplier", {
         supplierName: searchTerm
       });
-      setSuppliers(response.data || []);
+      const allSuppliers = response.data || [];
+      
+      // Remove duplicates by supplierID
+      const uniqueSuppliers = allSuppliers.filter((supplier, index, arr) => 
+        arr.findIndex(s => s.supplierID === supplier.supplierID) === index
+      );
+      
+      setSuppliers(uniqueSuppliers);
       setError(null);
     } catch (err) {
       setError("Error searching suppliers");
