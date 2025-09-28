@@ -1,24 +1,32 @@
-# Bytecode / cache
+# --- Python ---
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
-# Environment
+# Virtual environments
+venv/
+*/venv/
+.venv/
+*/.venv/
+
+# --- Environment files ---
 .env
 .env.local
 
-# Node modules (React/Vite frontend)
+# --- Node (frontend) ---
 frontend/node_modules/
-
-# Build outputs
 frontend/dist/
-backend/__pycache__/
+
+# --- Logs ---
 *.log
 
-# Docker volumes if mounted locally
+# --- Docker volumes ---
 db/data/
 
-# vscode preferences
+# --- IDE / Editor ---
 .vscode/
+.idea/
 
-venv/
-*/venv/
+# --- Misc ---
+*.DS_Store
