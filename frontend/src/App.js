@@ -1,15 +1,21 @@
 import React, { useState } from "react";
+import Dashboard from "./components/Dashboard";
 import EmployeeSearch from "./components/EmployeeSearch";
 import Products from "./components/Products";
 import ViewItems from "./components/ViewItems";
 import PurchaseStock from "./components/PurchaseStock";
+import TransferStock from "./components/TransferStock";
+import ReportDamaged from "./components/ReportDamaged";
+import StockTake from "./components/StockTake";
 import "./styles/App.css";
 
 function App() {
-  const [currentPage, setCurrentPage] = useState("employees");
+  const [currentPage, setCurrentPage] = useState("dashboard");
 
   const renderPage = () => {
     switch (currentPage) {
+      case "dashboard":
+        return <Dashboard onNavigate={setCurrentPage} />;
       case "employees":
         return <EmployeeSearch />;
       case "products":
@@ -18,8 +24,14 @@ function App() {
         return <ViewItems />;
       case "purchasestock":
         return <PurchaseStock />;
+      case "transferstock":
+        return <TransferStock />;
+      case "reportdamaged":
+        return <ReportDamaged />;
+      case "stocktake":
+        return <StockTake />;
       default:
-        return <EmployeeSearch />;
+        return <Dashboard onNavigate={setCurrentPage} />;
     }
   };
 
@@ -30,6 +42,12 @@ function App() {
           <h1>BabyBargains IMS</h1>
         </div>
         <div className="nav-links">
+          <button
+            className={`nav-link ${currentPage === "dashboard" ? "active" : ""}`}
+            onClick={() => setCurrentPage("dashboard")}
+          >
+            Dashboard
+          </button>
           <button
             className={`nav-link ${currentPage === "employees" ? "active" : ""}`}
             onClick={() => setCurrentPage("employees")}
@@ -53,6 +71,24 @@ function App() {
             onClick={() => setCurrentPage("purchasestock")}
           >
             Purchase Stock
+          </button>
+          <button
+            className={`nav-link ${currentPage === "transferstock" ? "active" : ""}`}
+            onClick={() => setCurrentPage("transferstock")}
+          >
+            Transfer Stock
+          </button>
+          <button
+            className={`nav-link ${currentPage === "reportdamaged" ? "active" : ""}`}
+            onClick={() => setCurrentPage("reportdamaged")}
+          >
+            Report Damaged
+          </button>
+          <button
+            className={`nav-link ${currentPage === "stocktake" ? "active" : ""}`}
+            onClick={() => setCurrentPage("stocktake")}
+          >
+            Stock Take
           </button>
         </div>
       </nav>

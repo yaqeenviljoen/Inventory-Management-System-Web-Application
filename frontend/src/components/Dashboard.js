@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-//import "../styles/Dashboard.css";
+import "../styles/Dashboard.css";
 
 function Dashboard({ onNavigate }) {
   const [stats, setStats] = useState({
@@ -85,6 +85,27 @@ function Dashboard({ onNavigate }) {
       icon: "🛒",
       color: "orange",
       action: () => onNavigate("purchasestock")
+    },
+    {
+      title: "Transfer Stock",
+      description: "Transfer items between branches",
+      icon: "🔄",
+      color: "teal",
+      action: () => onNavigate("transferstock")
+    },
+    {
+      title: "Report Damaged",
+      description: "Mark items as damaged or good",
+      icon: "⚠️",
+      color: "red",
+      action: () => onNavigate("reportdamaged")
+    },
+    {
+      title: "Stock Take",
+      description: "Conduct inventory count and update quantities",
+      icon: "📋",
+      color: "indigo",
+      action: () => onNavigate("stocktake")
     }
   ];
 
