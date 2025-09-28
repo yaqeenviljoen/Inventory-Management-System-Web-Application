@@ -215,7 +215,7 @@ db.items.insertMany([
     "dateIN": "2025/08/05",
     "expiry": "2026/03/15",
     "expired":true,
-    "interest":"slow",
+    "interest":" w",
     "counted":false,
     "damaged":false
   },

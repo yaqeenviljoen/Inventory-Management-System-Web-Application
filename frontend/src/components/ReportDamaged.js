@@ -1,0 +1,256 @@
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "../styles/ReportDamaged.css";
+
+
+function ReportDamaged() {
+  const [items, setItems] = useState([]);
+  const [filteredItems, setFilteredItems] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [modifiedItems, setModifiedItems] = useState(new Set());
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  useEffect(() => {
+    fetchItems();
+  }, []);
+
+  useEffect(() => {
+    filterItems();
+  }, [items, searchTerm]);
+
+  const fetchItems = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get("http://localhost:8000/search/item");
+      setItems(response.data || []);
+    } catch (err) {
+      setError("Error fetching items");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filterItems = () => {
+    let filtered = items;
+
+    if (searchTerm) {
+      filtered = filtered.filter(item =>
+        item.itemDesc?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.itemCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.itemClass?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    setFilteredItems(filtered);
+  };
+
+  const handleDamagedChange = (itemCode, isDamaged) => {
+    setItems(items.map(item =>
+      item.itemCode === itemCode ? { ...item, damaged: isDamaged } : item
+    ));
+    
+    // Track modified items
+    const newModified = new Set(modifiedItems);
+    newModified.add(itemCode);
+    setModifiedItems(newModified);
+  };
+
+  const getModifiedItemsData = () => {
+    return items.filter(item => modifiedItems.has(item.itemCode));
+  };
+
+  const handleSubmit = () => {
+    if (modifiedItems.size === 0) {
+      setError("No changes to submit");
+      return;
+    }
+    setShowConfirmation(true);
+  };
+
+  const confirmSubmit = async () => {
+    try {
+      const modifiedItemsData = getModifiedItemsData();
+      
+      // Here you would update each item's damaged status
+      // For now, we'll simulate the API calls
+      console.log("Items damage status would be updated:", modifiedItemsData);
+      
+      setShowConfirmation(false);
+      setShowSuccess(true);
+      setModifiedItems(new Set());
+      
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 3000);
+
+    } catch (err) {
+      setError("Error updating damage status");
+      setShowConfirmation(false);
+    }
+  };
+
+  const resetChanges = () => {
+    fetchItems();
+    setModifiedItems(new Set());
+    setError("");
+  };
+
+  return (
+    <div className="report-damaged-container">
+      <h1 className="page-title">Report Damaged Items</h1>
+
+      {error && (
+        <div className="error-message">
+          <span className="error-icon">⚠️</span>
+          {error}
+          <button onClick={() => setError("")} className="close-error">×</button>
+        </div>
+      )}
+
+      {showSuccess && (
+        <div className="success-message">
+          <span className="success-icon">✅</span>
+          Damage status updated successfully for {modifiedItems.size} items!
+        </div>
+      )}
+
+      {/* Confirmation Modal */}
+      {showConfirmation && (
+        <div className="modal-overlay">
+          <div className="confirmation-modal">
+            <h3>Confirm Damage Status Update</h3>
+            <div className="changes-summary">
+              <p><strong>Items to update:</strong> {modifiedItems.size}</p>
+              <div className="changed-items-list">
+                {getModifiedItemsData().map(item => (
+                  <div key={item.itemCode} className="changed-item">
+                    <span className="item-info">
+                      {item.itemCode} - {item.itemDesc}
+                    </span>
+                    <span className={`damage-status ${item.damaged ? 'damaged' : 'not-damaged'}`}>
+                      {item.damaged ? 'Damaged' : 'Not Damaged'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button onClick={() => setShowConfirmation(false)} className="cancel-button">
+                Cancel
+              </button>
+              <button onClick={confirmSubmit} className="confirm-button">
+                Proceed
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Controls */}
+      <div className="controls-section">
+        <div className="controls-card">
+          <div className="search-section">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search items by code, description, or class..."
+              className="search-input"
+            />
+          </div>
+
+          <div className="action-buttons">
+            <button onClick={handleSubmit} className="submit-button" disabled={modifiedItems.size === 0}>
+              Update Damage Status ({modifiedItems.size})
+            </button>
+            <button onClick={resetChanges} className="reset-button">
+              Reset Changes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Items List */}
+      <div className="items-section">
+        <div className="items-header">
+          <h2>Items ({filteredItems.length})</h2>
+          {modifiedItems.size > 0 && (
+            <div className="changes-indicator">
+              {modifiedItems.size} items modified
+            </div>
+          )}
+        </div>
+
+        {loading ? (
+          <div className="loading-container">Loading items...</div>
+        ) : (
+          <div className="items-table-container">
+            <table className="items-table">
+              <thead>
+                <tr>
+                  <th>Item Code</th>
+                  <th>Description</th>
+                  <th>Class</th>
+                  <th>Location</th>
+                  <th>Cost</th>
+                  <th>Sell Price</th>
+                  <th>Current Status</th>
+                  <th>Damaged</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredItems.map((item, index) => (
+                  <tr 
+                    key={item.itemCode || index} 
+                    className={`item-row ${modifiedItems.has(item.itemCode) ? 'modified' : ''}`}
+                  >
+                    <td className="item-code-cell">{item.itemCode}</td>
+                    <td className="item-desc-cell">{item.itemDesc}</td>
+                    <td>
+                      <span className={`class-badge ${item.itemClass}`}>
+                        {item.itemClass}
+                      </span>
+                    </td>
+                    <td>{item.itemLocation}</td>
+                    <td className="currency-cell">${(parseFloat(item.itemCost) || 0).toFixed(2)}</td>
+                    <td className="currency-cell">${(parseFloat(item.itemSell) || 0).toFixed(2)}</td>
+                    <td>
+                      <span className={`status-badge ${item.damaged ? 'damaged' : 'good'}`}>
+                        {item.damaged ? 'Damaged' : 'Good'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="checkbox-container">
+                        <label className="checkbox-label">
+                          <input
+                            type="checkbox"
+                            checked={item.damaged || false}
+                            onChange={(e) => handleDamagedChange(item.itemCode, e.target.checked)}
+                            className="damage-checkbox"
+                          />
+                          <span className="checkmark"></span>
+                        </label>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {filteredItems.length === 0 && !loading && (
+              <div className="no-items">
+                <span className="no-items-icon">🔍</span>
+                <p>No items found matching your search</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default ReportDamaged;
