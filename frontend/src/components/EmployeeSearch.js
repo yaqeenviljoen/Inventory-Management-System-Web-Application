@@ -42,7 +42,7 @@ function EmployeeSearch() {
               value={emplID}
               onChange={(e) => setEmplID(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Enter Employee ID (e.g., JHNALC002)"
+              placeholder="Enter Employee ID (eg: JHNALC002)"
               className="search-input"
               disabled={loading}
             />
