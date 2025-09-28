@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-import "../styles/EmployeeSearch.css";
+import "../styles/EmployeeSearch.css"
 
 function EmployeeSearch() {
   const [emplID, setEmplID] = useState("JHNALC002");
@@ -14,7 +14,14 @@ function EmployeeSearch() {
       const response = await axios.get("http://localhost:8000/search/employee", {
         params: { emplID }
       });
-      setEmployee(response.data);
+      
+      const allEmployees = response.data || [];
+      // Remove duplicates by emplID
+      const uniqueEmployees = allEmployees.filter((employee, index, arr) => 
+        arr.findIndex(e => e.emplID === employee.emplID) === index
+      );
+      
+      setEmployee(uniqueEmployees);
       setError(null);
     } catch (err) { 
       setError("Error fetching employee");
@@ -42,7 +49,7 @@ function EmployeeSearch() {
               value={emplID}
               onChange={(e) => setEmplID(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Enter Employee ID (eg: JHNALC002)"
+              placeholder="Enter Employee ID (e.g., JHNALC002)"
               className="search-input"
               disabled={loading}
             />
