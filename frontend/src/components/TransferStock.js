@@ -27,7 +27,14 @@ function TransferStock() {
   const fetchBranches = async () => {
     try {
       const response = await axios.get("http://localhost:8000/search/branch");
-      setBranches(response.data || []);
+      const allBranches = response.data || [];
+      
+      // Remove duplicates by branchID
+      const uniqueBranches = allBranches.filter((branch, index, arr) => 
+        arr.findIndex(b => b.branchID === branch.branchID) === index
+      );
+      
+      setBranches(uniqueBranches);
     } catch (err) {
       setError("Error fetching branches");
     }
@@ -37,7 +44,14 @@ function TransferStock() {
     setLoading(true);
     try {
       const response = await axios.get("http://localhost:8000/search/item");
-      setItems(response.data || []);
+      const allItems = response.data || [];
+      
+      // Remove duplicates by itemCode
+      const uniqueItems = allItems.filter((item, index, arr) => 
+        arr.findIndex(i => i.itemCode === item.itemCode) === index
+      );
+      
+      setItems(uniqueItems);
     } catch (err) {
       setError("Error fetching items");
     } finally {

@@ -16,36 +16,73 @@ function Dashboard({ onNavigate }) {
 
   useEffect(() => {
     fetchDashboardData();
+    
+    // Listen for changes from all components
+    const handleStatsChange = () => {
+      console.log("Dashboard: Stats change detected, refreshing data...");
+      fetchDashboardData();
+    };
+    
+    // Add listeners for all possible inventory changes
+    window.addEventListener('inventoryChanged', handleStatsChange);
+    window.addEventListener('damagedStatsChanged', handleStatsChange);
+    window.addEventListener('stockTakeStatsChanged', handleStatsChange);
+    
+    return () => {
+      window.removeEventListener('inventoryChanged', handleStatsChange);
+      window.removeEventListener('damagedStatsChanged', handleStatsChange);
+      window.removeEventListener('stockTakeStatsChanged', handleStatsChange);
+    };
   }, []);
 
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
+      console.log("Dashboard: Fetching fresh data...");
+      
       // Fetch items
       const itemsResponse = await axios.get("http://localhost:8000/search/item");
-      const items = itemsResponse.data || [];
+      const allItems = itemsResponse.data || [];
+      
+      // Remove duplicates by itemCode
+      const items = allItems.filter((item, index, arr) => 
+        arr.findIndex(i => i.itemCode === item.itemCode) === index
+      );
 
       // Fetch suppliers
       const suppliersResponse = await axios.post("http://localhost:8000/search/supplier", {});
-      const suppliers = suppliersResponse.data || [];
+      const allSuppliers = suppliersResponse.data || [];
+      
+      // Remove duplicates by supplierID
+      const suppliers = allSuppliers.filter((supplier, index, arr) => 
+        arr.findIndex(s => s.supplierID === supplier.supplierID) === index
+      );
 
       // Fetch employees
       const employeesResponse = await axios.get("http://localhost:8000/search/employee");
-      const employees = employeesResponse.data || [];
+      const allEmployees = employeesResponse.data || [];
+      
+      // Remove duplicates by emplID
+      const employees = allEmployees.filter((employee, index, arr) => 
+        arr.findIndex(e => e.emplID === employee.emplID) === index
+      );
 
-      // Calculate statistics
+      // Calculate statistics with proper counting
       const totalValue = items.reduce((sum, item) => sum + (parseFloat(item.itemSell) || 0), 0);
-      const expiredItems = items.filter(item => item.expired).length;
-      const damagedItems = items.filter(item => item.damaged).length;
+      const expiredItems = items.filter(item => item.expired === true).length;
+      const damagedItems = items.filter(item => item.damaged === true).length;
 
-      setStats({
+      const newStats = {
         totalItems: items.length,
         totalSuppliers: suppliers.length,
         totalEmployees: employees.length,
         totalValue: totalValue,
         expiredItems: expiredItems,
         damagedItems: damagedItems
-      });
+      };
+
+      console.log("Dashboard: Updated stats:", newStats);
+      setStats(newStats);
 
       // Get recent items (last 5)
       setRecentItems(items.slice(0, 5));

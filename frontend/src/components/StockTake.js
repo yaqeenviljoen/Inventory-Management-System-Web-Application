@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import "../styles/StockTake.css";
+
+// Global state to persist changes across page visits
+let globalStockTakeState = {};
 
 function StockTake() {
   const [items, setItems] = useState([]);
@@ -17,19 +20,49 @@ function StockTake() {
   }, []);
 
   useEffect(() => {
-    filterItems();
+    // Real-time search filtering
+    if (searchTerm.trim() === "") {
+      setFilteredItems(items);
+    } else {
+      const filtered = items.filter(item =>
+        item.itemDesc?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.itemCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.itemClass?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setFilteredItems(filtered);
+    }
   }, [items, searchTerm]);
+
+  // Function to update dashboard stats
+  const updateDashboardStats = useCallback(() => {
+    // Trigger a custom event to notify dashboard of changes
+    window.dispatchEvent(new CustomEvent('stockTakeStatsChanged'));
+  }, []);
 
   const fetchItems = async () => {
     setLoading(true);
     try {
       const response = await axios.get("http://localhost:8000/search/item");
-      // Add mock quantities if not present in data
-      const itemsWithQuantity = (response.data || []).map(item => ({
-        ...item,
-        currentQuantity: item.currentQuantity || Math.floor(Math.random() * 100) + 10, // Mock quantity
-        newQuantity: item.currentQuantity || Math.floor(Math.random() * 100) + 10
-      }));
+      const allItems = response.data || [];
+      
+      // Remove duplicates by itemCode
+      const uniqueItems = allItems.filter((item, index, arr) => 
+        arr.findIndex(i => i.itemCode === item.itemCode) === index
+      );
+      
+      // Add mock quantities and apply persisted state
+      const itemsWithQuantity = uniqueItems.map(item => {
+        const currentQuantity = Math.floor(Math.random() * 100) + 10; // Mock current quantity
+        const persistedState = globalStockTakeState[item.itemCode];
+        
+        return {
+          ...item,
+          currentQuantity,
+          newQuantity: persistedState?.newQuantity !== undefined ? persistedState.newQuantity : "", // Start blank
+          counted: persistedState?.counted !== undefined ? persistedState.counted : (item.counted || false)
+        };
+      });
+      
       setItems(itemsWithQuantity);
     } catch (err) {
       setError("Error fetching items");
@@ -38,24 +71,16 @@ function StockTake() {
     }
   };
 
-  const filterItems = () => {
-    let filtered = items;
-
-    if (searchTerm) {
-      filtered = filtered.filter(item =>
-        item.itemDesc?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.itemCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.itemClass?.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
-
-    setFilteredItems(filtered);
-  };
-
   const handleCountedChange = (itemCode, isCounted) => {
     setItems(items.map(item =>
       item.itemCode === itemCode ? { ...item, counted: isCounted } : item
     ));
+    
+    // Update global state for persistence
+    if (!globalStockTakeState[itemCode]) {
+      globalStockTakeState[itemCode] = {};
+    }
+    globalStockTakeState[itemCode].counted = isCounted;
     
     // Track modified items
     const newModified = new Map(modifiedItems);
@@ -66,14 +91,23 @@ function StockTake() {
       hasChanges: true
     });
     setModifiedItems(newModified);
+    
+    // Update dashboard stats
+    updateDashboardStats();
   };
 
   const handleQuantityChange = (itemCode, newQuantity) => {
-    const quantity = Math.max(0, parseInt(newQuantity) || 0);
+    const quantity = newQuantity === "" ? "" : Math.max(0, parseInt(newQuantity) || 0);
     
     setItems(items.map(item =>
       item.itemCode === itemCode ? { ...item, newQuantity: quantity } : item
     ));
+    
+    // Update global state for persistence
+    if (!globalStockTakeState[itemCode]) {
+      globalStockTakeState[itemCode] = {};
+    }
+    globalStockTakeState[itemCode].newQuantity = quantity;
     
     // Track modified items
     const newModified = new Map(modifiedItems);
@@ -89,7 +123,7 @@ function StockTake() {
   const handleQuantitySubmit = (itemCode, event) => {
     if (event.key === 'Enter') {
       const item = items.find(i => i.itemCode === itemCode);
-      if (item && item.newQuantity !== item.currentQuantity) {
+      if (item && item.newQuantity !== "" && item.newQuantity !== item.currentQuantity) {
         // Auto-check counted when quantity is updated
         handleCountedChange(itemCode, true);
         setError("");
@@ -111,39 +145,81 @@ function StockTake() {
   };
 
   const confirmSubmit = async () => {
+    setLoading(true);
     try {
       const modifiedData = getModifiedItemsData();
       
-      // Here you would update each item's counted status and quantity
-      console.log("Stock take data would be submitted:", modifiedData);
+      console.log("StockTake: Submitting stock take updates for", modifiedData.length, "items");
+      
+      // Actually update each item's counted status via API
+      const updatePromises = modifiedData.map(async (item) => {
+        try {
+          const updateData = {
+            counted: item.counted
+          };
+          
+          // If quantity was changed, include it in the update
+          if (item.newQuantity !== "" && item.newQuantity !== item.currentQuantity) {
+            updateData.currentQuantity = item.newQuantity;
+          }
+          
+          // Use the patch endpoint to update the item
+          await axios.patch(`http://localhost:8000/edit/item/${item.itemCode}`, updateData);
+          console.log(`Updated ${item.itemCode} stock take data:`, updateData);
+        } catch (error) {
+          console.error(`Failed to update ${item.itemCode}:`, error);
+          throw error;
+        }
+      });
+      
+      // Wait for all updates to complete
+      await Promise.all(updatePromises);
       
       setShowConfirmation(false);
       setShowSuccess(true);
       setModifiedItems(new Map());
       
-      // Update the current quantities to match new quantities
+      // Update the current quantities to match new quantities for items that changed
       setItems(items.map(item => {
         const modified = modifiedItems.get(item.itemCode);
-        if (modified && modified.hasChanges) {
+        if (modified && modified.hasChanges && modified.newQuantity !== "") {
           return { ...item, currentQuantity: modified.newQuantity };
         }
         return item;
       }));
+      
+      // Clear the global state since changes are now persisted
+      Object.keys(globalStockTakeState).forEach(itemCode => {
+        if (modifiedData.some(item => item.itemCode === itemCode)) {
+          delete globalStockTakeState[itemCode];
+        }
+      });
+      
+      // Notify dashboard to update stats
+      console.log("StockTake: Notifying dashboard of changes");
+      window.dispatchEvent(new CustomEvent('stockTakeStatsChanged'));
+      window.dispatchEvent(new CustomEvent('inventoryChanged'));
       
       setTimeout(() => {
         setShowSuccess(false);
       }, 3000);
 
     } catch (err) {
-      setError("Error submitting stock take");
+      console.error("Error submitting stock take:", err);
+      setError("Error submitting stock take: " + (err.response?.data?.message || err.message));
       setShowConfirmation(false);
+    } finally {
+      setLoading(false);
     }
   };
 
   const resetChanges = () => {
+    // Clear global state and fetch fresh data
+    globalStockTakeState = {};
     fetchItems();
     setModifiedItems(new Map());
     setError("");
+    updateDashboardStats();
   };
 
   return (
