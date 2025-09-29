@@ -8,103 +8,194 @@
 ## Authors
 Yaqeen Viljoen
 
-Adam Motala
-
 Razeen Brey
 
-## Notes to Yaqeen
-For the changes I made to MongoDB to reflect on your local instance please follow below.
+Adam Motala
 
-### Clear previous MongoDB
+# Quick Start Guide
+
+## Getting Started
+### System Architecture:
+- This system is intended to be run in a Linux environment.
+- Use WSL if running on Windows.
+### Prerequisites:
+- Install Docker
+- In your Linux terminal...
+
 ```bash
-docker compose up -d
+# Update packages
+sudo apt update && sudo apt upgrade -y
 ```
-- Then run
 ```bash
-docker exec -it babybargains-ims-mongo-1 mongosh
+# Install Docker
+sudo apt install -y docker.io docker-compose-v2
 ```
-- This will enter you into the MongoDB Shell.
-- Now to delete the old MongoDB
+
 ```bash
-use babybargains
-db.dropDatabase()
+# Enable & start
+sudo service docker start
 ```
-- Should get a response like `{ ok: 1, dropped: 'babybargains' }`
-- Now exit the MongoDB Shell
+
 ```bash
-exit
+# Allow running docker without sudo
+sudo usermod -aG docker $USER
+newgrp docker
 ```
-- Shut down all docker containers
+Check it works:
+
+```bash
+docker --version
+docker compose version
+```
+
+## Build and Run
+- Extract the code.
+- Navigate to project route `babybargains-ims`.
+- In project root, execute the following:
+```bash
+docker compose up -d --build
+```
+- You should get confirmation of success:
+```bash
+✔ backend                               Built                                                                                                                                                                        0.0s 
+ ✔ frontend                              Built                                                                                                                                                                        0.0s 
+ ✔ scheduler                             Built                                                                                                                                                                        0.0s 
+ ✔ Network babybargains-ims_default      Created                                                                                                                                                                      0.1s 
+ ✔ Container babybargains-ims-mongo      Started                                                                                                                                                                     10.2s 
+ ✔ Container babybargains-ims-scheduler  Started                                                                                                                                                                     10.5s 
+ ✔ Container babybargains-ims-backend    Started                                                                                                                                                                     10.5s 
+ ✔ Container babybargains-ims-frontend   Started                                                                                                                                                                     10.8s 
+```
+## Shut down
+- To completely shut down the system and all its containers:
 ```bash
 docker compose down
 ```
-- Now re-run the seeding script (must have execute permissions `chmod +x filename`)
-```bash
-./init.sh
-```
-- Now the new clean db should be seeded.
 
-## How to use routes
-- I see you are using Axios, in my older versions we had the db naming error and a bunch of other errors, these should all be resolved.
-- Try something like this if it makes sense.
-- We call if it doesnt
-```jsx
-// App.jsx
-import React, { useEffect } from "react";
-import axios from "axios";
+## Welcome to <span style='color:#A56CFF'>Baby</span><span style='color:#FF3F8C'>Bargains</span> <span style='color:#4A5BFF'>IMS</span>
+- To view the application, visit:
+  - `http://localhost:3000/`
 
-export default function App() {
-  useEffect(() => {
-    // ---- GET example ----
-    // get branch (can search with any field -> see db/seed.js for all fields)
-    axios
-      .get("http://localhost:8000/search/branch", {
-        params: { branchID: "RND456" },
-      })
-      .then((res) => console.log("GET /search/branch:", res.data))
-      .catch((err) => console.error(err));
+### Dashboard
+- You are greeted with a wide range of information, as defined below.
+  - Quick Stats, Navigation, Recent Items
+- A refresh button is provided to update the page info.
 
-    // get employee
-    axios
-      .get("http://localhost:8000/search/employee", {
-        params: { emplName: "Alice Johnson" },
-      })
-      .then((res) => console.log("GET /search/employee:", res.data))
-      .catch((err) => console.error(err));
+<p align="center">
+  <img src="docs/manualPics/refreshData.png" alt="Project Logo" />
+</p>
 
-    // get item
-    axios
-      .get("http://localhost:8000/search/item", {
-        params: { itemDesc: "Organic baby formula - stage 1" },
-      })
-      .then((res) => console.log("GET /search/item:", res.data))
-      .catch((err) => console.error(err));
-    // ---- POST example ----
-    axios
-      .post("http://localhost:8000/add/branch", {
-        branchID: "TEST123",
-        branchName: "Test Branch",
-        branchManager: "John Doe",
-        branchContact: "1234567890",
-      })
-      .then((res) => console.log("POST /add/branch:", res.data))
-      .catch((err) => console.error(err));
+#### Quick Stats
+- You are presented with the following quick stats:
+  - Total Items
+  - Suppliers
+  - Employees
+  - Inventory Value
+  - Expired Items
+  - Damaged Items
+#### Navigation
+- The Navigation menu provides 7 tiles with short descriptions of the options they direct you to.
+- These correspond to the options in the top ribbon as indicated in the green square (see image below).
+<p align="center">
+  <img src="docs/manualPics/nav.png" alt="Project Logo" />
+</p>
 
-    // ---- PATCH example ----
-    axios
-      .patch("http://localhost:8000/edit/branch/TEST123", {
-        branchName: "Updated Branch Name",
-      })
-      .then((res) => console.log("PATCH /edit/branch:", res.data))
-      .catch((err) => console.error(err));
+#### Recent Items
+- This section of the dashboard shows you newly added items.
+<p align="center">
+  <img src="docs/manualPics/recent.png" alt="Project Logo" />
+</p>
 
-    // ---- DELETE example ----
-    axios
-      .delete("http://localhost:8000/delete/branch/TEST123")
-      .then((res) => console.log("DELETE /delete/branch:", res.data))
-      .catch((err) => console.error(err));
-  }, []);
+### Employees
+- You can search for employees using their `emplID`.
+<p align="center">
+  <img src="docs/manualPics/empSearchG.png" alt="Project Logo" width=500/>
+</p>
+- If they do not exist, the following error is returned.
+<p align="center">
+  <img src="docs/manualPics/empSearchB.png" alt="Project Logo" width=500/>
+</p>
 
-  return <h1>Check the browser console for axios API test results</h1>;
-}
-```
+### Products
+- Displays all items in a card layout.
+- Allows for quick deletes (with warning).
+- Items are search-able by description (to search by any other parameter, `View Items` is provided).
+- Items are added here as well.
+
+<p align="center">
+  <img src="docs/manualPics/products1.png" alt="Project Logo" width=500/>
+</p>
+
+<p align="center">
+  <img src="docs/manualPics/products2.png" alt="Project Logo" width=500/>
+</p>
+
+### View Items
+- A more advanced search for items.
+- Set the filters with the `Filters & Search` bar.
+- `Items Overview` lists the `Total Items`, `Total Cost Value` and` Total Sell Value` of the items that match the search filters.
+- The search results can be exported to a `csv` file.
+
+<p align="center">
+  <img src="docs/manualPics/viewItems.png" alt="Project Logo" width=500/>
+</p>
+
+### Purchase Stock
+- Suppliers are searchable by name.
+- Search results are displayed in card layout.
+<p align="center">
+  <img src="docs/manualPics/purchaseStock.png" alt="Project Logo" width=500/>
+</p>
+
+- Select a card for more options.
+
+<p align="center">
+  <img src="docs/manualPics/ps2.png" alt="Project Logo" width=500/>
+</p>
+
+- Select items from the Supplier Catalogue.
+
+<p align="center">
+  <img src="docs/manualPics/ps3.png" alt="Project Logo" width=500/>
+</p>
+
+- Order summary is displayed, on Create Order, a confirmation warning is displayed.
+
+### Transfer Stock
+- You are presented with the option to select the source and target branches for the transfer.
+
+<p align="center">
+  <img src="docs/manualPics/ts1.png" alt="Project Logo" width=500/>
+</p>
+
+- Upon selection, the item list of the source branch is displayed.
+- Additionally, you may search by item code or description.
+
+<p align="center">
+  <img src="docs/manualPics/ts2.png" alt="Project Logo" width=500/>
+</p>
+
+- Once an item is selected, the transfer details are displayed in the Target branch menu.
+
+<p align="center">
+  <img src="docs/manualPics/ts3.png" alt="Project Logo" width=/>
+</p>
+
+### Report Damaged
+
+<p align="center">
+  <img src="docs/manualPics/damage.png" alt="Project Logo" width=/>
+</p>
+
+- Items are searchable by code, description or class.
+- Use the check box on the far right to mark as damaged.
+
+
+### Stock Take
+
+- Update the item quantity.
+- Mark as completed.
+
+<p align="center">
+  <img src="docs/manualPics/st.png" alt="Project Logo" width=/>
+</p>

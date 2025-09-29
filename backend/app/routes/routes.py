@@ -1,4 +1,13 @@
+# BabyBargains-IMS
 # backend/app/routes/routes.py
+
+'''
+This module contains a router that exposes the API
+to the internet. Data is extracted from the query URL
+or body of the request and is passed to functions
+from crud.py.
+'''
+
 from fastapi import APIRouter, Body
 from typing import Optional
 

@@ -1,5 +1,13 @@
+# BabyBargains-IMS
 # backend/app/models/models.py
-# https://docs.pydantic.dev/latest/concepts/models/#extra-data
+# Adapted from: https://docs.pydantic.dev/latest/concepts/models/#extra-data
+
+'''
+Collections are defined as pydantic models.
+Allows for treating collections as classes.
+Can be "dumped" as dicts for query handling.
+'''
+
 
 from enum import Enum
 from typing import Optional, List

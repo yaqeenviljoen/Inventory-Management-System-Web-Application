@@ -1,4 +1,13 @@
+# BabyBaragins-IMS
 #backend/app/crud.py
+
+'''
+These functions handle Create Read Update and Delete
+asynchronously using the db connection.
+Any calculations on retrieved data are performed here
+as well.
+'''
+
 from typing import List
 from .database import db
 
