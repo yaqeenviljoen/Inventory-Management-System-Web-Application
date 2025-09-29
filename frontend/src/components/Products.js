@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "../styles/Products.css"
+import "../styles/Products.css";
 
 function Products() {
   const [items, setItems] = useState([]);
@@ -20,7 +20,7 @@ function Products() {
     dateIN: "",
     expiry: "",
     expired: false,
-    interest: "normal",
+    interest: "normal", // Set default to normal
     counted: false,
     damaged: false
   });
@@ -70,11 +70,16 @@ function Products() {
     
     setLoading(true);
     try {
-      await axios.post("http://localhost:8000/add/items/single", {
+      const itemData = {
         ...newItem,
         itemCost: parseFloat(newItem.itemCost) || 0,
-        itemSell: parseFloat(newItem.itemSell) || 0
-      });
+        itemSell: parseFloat(newItem.itemSell) || 0,
+        interest: newItem.interest || 'normal'
+      };
+      
+      await axios.post("http://localhost:8000/add/items/single", itemData);
+      
+      // Reset form
       setNewItem({
         itemCode: "",
         itemDesc: "",
@@ -86,15 +91,22 @@ function Products() {
         dateIN: "",
         expiry: "",
         expired: false,
-        interest: "normal",
+        interest: "normal", // Include interest in reset
         counted: false,
         damaged: false
       });
       setShowAddForm(false);
-      fetchAllItems();
+      
+      // Refresh items list
+      await fetchAllItems();
+      
+      // Notify dashboard to update stats
+      window.dispatchEvent(new CustomEvent('inventoryChanged'));
+      
       setError(null);
     } catch (err) {
-      setError("Error adding item");
+      console.error("Error adding item:", err);
+      setError("Error adding item: " + (err.response?.data?.message || err.message));
     } finally {
       setLoading(false);
     }
@@ -102,12 +114,22 @@ function Products() {
 
   const deleteItem = async (itemCode) => {
     if (window.confirm(`Are you sure you want to delete item ${itemCode}?`)) {
+      setLoading(true);
       try {
         await axios.delete(`http://localhost:8000/delete/item/${itemCode}`);
-        fetchAllItems();
+        
+        // Refresh items list
+        await fetchAllItems();
+        
+        // Notify dashboard to update stats
+        window.dispatchEvent(new CustomEvent('inventoryChanged'));
+        
         setError(null);
       } catch (err) {
-        setError("Error deleting item");
+        console.error("Error deleting item:", err);
+        setError("Error deleting item: " + (err.response?.data?.message || err.message));
+      } finally {
+        setLoading(false);
       }
     }
   };
@@ -198,6 +220,16 @@ function Products() {
                 onChange={(e) => setNewItem({...newItem, itemLocation: e.target.value})}
                 className="form-input"
               />
+              <select
+                value={newItem.interest}
+                onChange={(e) => setNewItem({...newItem, interest: e.target.value})}
+                className="form-input"
+              >
+                <option value="">Select Interest Level</option>
+                <option value="slow">Slow</option>
+                <option value="normal">Normal</option>
+                <option value="fast">Fast</option>
+              </select>
             </div>
             <button onClick={addItem} className="submit-button" disabled={loading}>
               {loading ? 'Adding...' : 'Add Item'}

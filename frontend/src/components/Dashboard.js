@@ -17,15 +17,19 @@ function Dashboard({ onNavigate }) {
   useEffect(() => {
     fetchDashboardData();
     
-    // Listen for changes from other components
+    // Listen for changes from all components
     const handleStatsChange = () => {
+      console.log("Dashboard: Stats change detected, refreshing data...");
       fetchDashboardData();
     };
     
+    // Add listeners for all possible inventory changes
+    window.addEventListener('inventoryChanged', handleStatsChange);
     window.addEventListener('damagedStatsChanged', handleStatsChange);
     window.addEventListener('stockTakeStatsChanged', handleStatsChange);
     
     return () => {
+      window.removeEventListener('inventoryChanged', handleStatsChange);
       window.removeEventListener('damagedStatsChanged', handleStatsChange);
       window.removeEventListener('stockTakeStatsChanged', handleStatsChange);
     };
@@ -34,6 +38,8 @@ function Dashboard({ onNavigate }) {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
+      console.log("Dashboard: Fetching fresh data...");
+      
       // Fetch items
       const itemsResponse = await axios.get("http://localhost:8000/search/item");
       const allItems = itemsResponse.data || [];
@@ -61,19 +67,22 @@ function Dashboard({ onNavigate }) {
         arr.findIndex(e => e.emplID === employee.emplID) === index
       );
 
-      // Calculate statistics
+      // Calculate statistics with proper counting
       const totalValue = items.reduce((sum, item) => sum + (parseFloat(item.itemSell) || 0), 0);
-      const expiredItems = items.filter(item => item.expired).length;
-      const damagedItems = items.filter(item => item.damaged).length;
+      const expiredItems = items.filter(item => item.expired === true).length;
+      const damagedItems = items.filter(item => item.damaged === true).length;
 
-      setStats({
+      const newStats = {
         totalItems: items.length,
         totalSuppliers: suppliers.length,
         totalEmployees: employees.length,
         totalValue: totalValue,
         expiredItems: expiredItems,
         damagedItems: damagedItems
-      });
+      };
+
+      console.log("Dashboard: Updated stats:", newStats);
+      setStats(newStats);
 
       // Get recent items (last 5)
       setRecentItems(items.slice(0, 5));

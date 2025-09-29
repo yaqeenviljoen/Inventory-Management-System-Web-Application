@@ -96,26 +96,55 @@ function ReportDamaged() {
   };
 
   const confirmSubmit = async () => {
+    setLoading(true);
     try {
       const modifiedItemsData = getModifiedItemsData();
       
-      // Here you would update each item's damaged status
-      console.log("Items damage status would be updated:", modifiedItemsData);
+      console.log("ReportDamaged: Submitting damage status updates for", modifiedItemsData.length, "items");
+      
+      // Actually update each item's damaged status via API
+      const updatePromises = modifiedItemsData.map(async (item) => {
+        try {
+          // Use the patch endpoint to update the item's damaged status
+          await axios.patch(`http://localhost:8000/edit/item/${item.itemCode}`, {
+            damaged: item.damaged
+          });
+          console.log(`Updated ${item.itemCode} damaged status to:`, item.damaged);
+        } catch (error) {
+          console.error(`Failed to update ${item.itemCode}:`, error);
+          throw error;
+        }
+      });
+      
+      // Wait for all updates to complete
+      await Promise.all(updatePromises);
       
       setShowConfirmation(false);
       setShowSuccess(true);
       setModifiedItems(new Set());
       
-      // Update dashboard stats
-      updateDashboardStats();
+      // Clear the global state since changes are now persisted
+      Object.keys(globalDamagedState).forEach(itemCode => {
+        if (modifiedItemsData.some(item => item.itemCode === itemCode)) {
+          delete globalDamagedState[itemCode];
+        }
+      });
+      
+      // Notify dashboard to update stats
+      console.log("ReportDamaged: Notifying dashboard of changes");
+      window.dispatchEvent(new CustomEvent('damagedStatsChanged'));
+      window.dispatchEvent(new CustomEvent('inventoryChanged'));
       
       setTimeout(() => {
         setShowSuccess(false);
       }, 3000);
 
     } catch (err) {
-      setError("Error updating damage status");
+      console.error("Error updating damage status:", err);
+      setError("Error updating damage status: " + (err.response?.data?.message || err.message));
       setShowConfirmation(false);
+    } finally {
+      setLoading(false);
     }
   };
 

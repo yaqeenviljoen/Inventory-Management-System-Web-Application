@@ -145,17 +145,41 @@ function StockTake() {
   };
 
   const confirmSubmit = async () => {
+    setLoading(true);
     try {
       const modifiedData = getModifiedItemsData();
       
-      // Here you would update each item's counted status and quantity
-      console.log("Stock take data would be submitted:", modifiedData);
+      console.log("StockTake: Submitting stock take updates for", modifiedData.length, "items");
+      
+      // Actually update each item's counted status via API
+      const updatePromises = modifiedData.map(async (item) => {
+        try {
+          const updateData = {
+            counted: item.counted
+          };
+          
+          // If quantity was changed, include it in the update
+          if (item.newQuantity !== "" && item.newQuantity !== item.currentQuantity) {
+            updateData.currentQuantity = item.newQuantity;
+          }
+          
+          // Use the patch endpoint to update the item
+          await axios.patch(`http://localhost:8000/edit/item/${item.itemCode}`, updateData);
+          console.log(`Updated ${item.itemCode} stock take data:`, updateData);
+        } catch (error) {
+          console.error(`Failed to update ${item.itemCode}:`, error);
+          throw error;
+        }
+      });
+      
+      // Wait for all updates to complete
+      await Promise.all(updatePromises);
       
       setShowConfirmation(false);
       setShowSuccess(true);
       setModifiedItems(new Map());
       
-      // Update the current quantities to match new quantities
+      // Update the current quantities to match new quantities for items that changed
       setItems(items.map(item => {
         const modified = modifiedItems.get(item.itemCode);
         if (modified && modified.hasChanges && modified.newQuantity !== "") {
@@ -164,16 +188,28 @@ function StockTake() {
         return item;
       }));
       
-      // Update dashboard stats
-      updateDashboardStats();
+      // Clear the global state since changes are now persisted
+      Object.keys(globalStockTakeState).forEach(itemCode => {
+        if (modifiedData.some(item => item.itemCode === itemCode)) {
+          delete globalStockTakeState[itemCode];
+        }
+      });
+      
+      // Notify dashboard to update stats
+      console.log("StockTake: Notifying dashboard of changes");
+      window.dispatchEvent(new CustomEvent('stockTakeStatsChanged'));
+      window.dispatchEvent(new CustomEvent('inventoryChanged'));
       
       setTimeout(() => {
         setShowSuccess(false);
       }, 3000);
 
     } catch (err) {
-      setError("Error submitting stock take");
+      console.error("Error submitting stock take:", err);
+      setError("Error submitting stock take: " + (err.response?.data?.message || err.message));
       setShowConfirmation(false);
+    } finally {
+      setLoading(false);
     }
   };
 
